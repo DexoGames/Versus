@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
 import { GAMES_DATA } from "../../data/games";
 import { chooseGridlockMove } from "../../games/gridlock/ai";
 import { createInitialGridlock, gridlockEngine } from "../../games/gridlock/engine";
 import type { GridlockState, Point } from "../../games/gridlock/types";
 import { difficultyInfo, type Difficulty, type Json, type SeatConfig } from "../../games/types";
 import { useMatch } from "../../hooks/useMatch";
-import { getDisplayName } from "../../online/firebase";
 import { useOnlineSync } from "../../online/useOnlineSync";
 import { useRoom } from "../../online/useRoom";
+import { useRoomLink } from "../../online/useRoomLink";
 import { GameOverCard } from "../../components/game/GameOverCard";
 import { LobbyShell, type LobbyMode } from "../../components/game/LobbyShell";
 import { MatchLayout } from "../../components/game/MatchLayout";
@@ -32,8 +31,8 @@ interface MatchSetup {
 }
 
 export function GridlockPage() {
-  const [searchParams] = useSearchParams();
-  const roomParam = searchParams.get("room");
+  const room = useRoom();
+  const roomParam = useRoomLink(room);
 
   const [mode, setMode] = useState<LobbyMode>(roomParam ? "online" : "cpu");
   const [difficulty, setDifficulty] = useState<Difficulty>(2);
@@ -41,15 +40,7 @@ export function GridlockPage() {
   const [playerCount, setPlayerCount] = useState(2);
   const [setup, setSetup] = useState<MatchSetup | null>(null);
   const [matchKey, setMatchKey] = useState(0);
-  const room = useRoom();
 
-  // Deep link: auto-join the room from ?room=CODE.
-  useEffect(() => {
-    if (roomParam && room.configured && !room.room && !room.busy && !room.error) {
-      void room.joinRoom(roomParam, getDisplayName() || "Guest");
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [roomParam, room.configured]);
 
   // Online game goes live when the host flips status to active.
   useEffect(() => {
@@ -72,6 +63,11 @@ export function GridlockPage() {
     setMatchKey((k) => k + 1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [room.room?.status]);
+
+  const exitMatch = () => {
+    if (setup?.online) room.leave();
+    setSetup(null);
+  };
 
   const startLocal = () => {
     const seats: SeatConfig[] = [];
@@ -123,7 +119,7 @@ export function GridlockPage() {
   );
 
   return (
-    <GamePageFrame game={GAME} inMatch={Boolean(setup)} onExitMatch={() => setSetup(null)}>
+    <GamePageFrame game={GAME} inMatch={Boolean(setup)} onExitMatch={exitMatch}>
       {!setup ? (
         <LobbyShell
           game={GAME}

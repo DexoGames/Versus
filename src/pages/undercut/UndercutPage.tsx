@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
 import { GAMES_DATA } from "../../data/games";
 import { chooseUndercutBid } from "../../games/undercut/ai";
 import { bidRange, createInitial, undercutEngine } from "../../games/undercut/engine";
 import type { UndercutState } from "../../games/undercut/types";
 import { difficultyInfo, type Difficulty, type Json, type SeatConfig } from "../../games/types";
 import { useMatch } from "../../hooks/useMatch";
-import { getDisplayName } from "../../online/firebase";
 import { hashBid, randomSalt } from "../../online/roomTypes";
 import { useRoom, type RoomHandle } from "../../online/useRoom";
+import { useRoomLink } from "../../online/useRoomLink";
 import { GameOverCard } from "../../components/game/GameOverCard";
 import { LobbyShell, type LobbyMode } from "../../components/game/LobbyShell";
 import { MatchLayout } from "../../components/game/MatchLayout";
@@ -26,8 +25,8 @@ interface MatchSetup {
 }
 
 export function UndercutPage() {
-  const [searchParams] = useSearchParams();
-  const roomParam = searchParams.get("room");
+  const room = useRoom();
+  const roomParam = useRoomLink(room);
 
   const [mode, setMode] = useState<LobbyMode>(roomParam ? "online" : "cpu");
   const [difficulty, setDifficulty] = useState<Difficulty>(2);
@@ -36,14 +35,7 @@ export function UndercutPage() {
   const [cpuSeats, setCpuSeats] = useState(1);
   const [setup, setSetup] = useState<MatchSetup | null>(null);
   const [matchKey, setMatchKey] = useState(0);
-  const room = useRoom();
 
-  useEffect(() => {
-    if (roomParam && room.configured && !room.room && !room.busy && !room.error) {
-      void room.joinRoom(roomParam, getDisplayName() || "Guest");
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [roomParam, room.configured]);
 
   useEffect(() => {
     if (!room.room || room.room.status !== "active" || setup?.online) return;
@@ -65,6 +57,11 @@ export function UndercutPage() {
     setMatchKey((k) => k + 1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [room.room?.status]);
+
+  const exitMatch = () => {
+    if (setup?.online) room.leave();
+    setSetup(null);
+  };
 
   const startLocal = () => {
     const seats: SeatConfig[] = [];
@@ -128,7 +125,7 @@ export function UndercutPage() {
   );
 
   return (
-    <GamePageFrame game={GAME} inMatch={Boolean(setup)} onExitMatch={() => setSetup(null)}>
+    <GamePageFrame game={GAME} inMatch={Boolean(setup)} onExitMatch={exitMatch}>
       {!setup ? (
         <LobbyShell
           game={GAME}
@@ -263,6 +260,29 @@ function UndercutLocalMatch({
 
 /* ---------------- online (commit-reveal) ---------------- */
 
+type Secret = { bid: number; salt: string };
+
+/**
+ * Bid secrets live in sessionStorage (per tab, like the auth session) so a
+ * reload between commit and reveal doesn't strand the hand for everyone.
+ */
+function secretStore(code: string | null) {
+  const key = `versus-undercut-secrets:${code ?? "none"}`;
+  const read = (): Record<string, Secret> => {
+    try {
+      return JSON.parse(sessionStorage.getItem(key) ?? "{}");
+    } catch {
+      return {};
+    }
+  };
+  return {
+    get: (id: string): Secret | null => read()[id] ?? null,
+    set: (id: string, secret: Secret) => {
+      sessionStorage.setItem(key, JSON.stringify({ ...read(), [id]: secret }));
+    },
+  };
+}
+
 function UndercutOnlineMatch({
   setup,
   room,
@@ -282,8 +302,10 @@ function UndercutOnlineMatch({
         }),
   );
   const [verifyError, setVerifyError] = useState<string | null>(null);
-  const secret = useRef<{ bid: number; salt: string } | null>(null);
-  const cpuSecrets = useRef(new Map<string, { bid: number; salt: string }>());
+  const store = useRef(secretStore(room.code)).current;
+  const secret = useRef<Secret | null>(
+    store.get(`${room.room?.round ?? 0}:${room.mySeat}`),
+  );
   const sentKeys = useRef(new Set<string>());
   const applyingRound = useRef(-1);
 
@@ -295,6 +317,7 @@ function UndercutOnlineMatch({
       if (!doc || secret.current) return;
       const salt = randomSalt();
       secret.current = { bid, salt };
+      store.set(`${roundNo}:${room.mySeat}`, secret.current);
       const hash = await hashBid(bid, salt);
       await room.sendCommit(room.mySeat, hash);
     },
@@ -311,7 +334,7 @@ function UndercutOnlineMatch({
       sentKeys.current.add(key);
       const bid = chooseUndercutBid(state, i, 2);
       const salt = randomSalt();
-      cpuSecrets.current.set(`${roundNo}:${i}`, { bid, salt });
+      store.set(`${roundNo}:${i}`, { bid, salt });
       void hashBid(bid, salt).then((h) => room.sendCommit(i, h));
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -333,7 +356,7 @@ function UndercutOnlineMatch({
     if (room.isHost) {
       doc.seats.forEach((seat, i) => {
         if (seat.kind !== "cpu") return;
-        const cpuSecret = cpuSecrets.current.get(`${roundNo}:${i}`);
+        const cpuSecret = store.get(`${roundNo}:${i}`);
         if (!cpuSecret || doc.reveals?.[String(i)]) return;
         const key = `reveal:${roundNo}:${i}`;
         if (sentKeys.current.has(key)) return;
@@ -362,8 +385,13 @@ function UndercutOnlineMatch({
         }
       }
       let next = state;
-      for (let i = 0; i < doc.seatTarget; i++) {
-        next = undercutEngine.applyMove(next, reveals[String(i)].bid);
+      try {
+        for (let i = 0; i < doc.seatTarget; i++) {
+          next = undercutEngine.applyMove(next, reveals[String(i)].bid);
+        }
+      } catch {
+        setVerifyError("A player revealed an illegal number");
+        return;
       }
       secret.current = null;
       setState(next);

@@ -64,6 +64,10 @@ export function LobbyShell({
   const shareUrl = room.code
     ? `${window.location.origin}${game.route}?room=${room.code}`
     : "";
+  const [copied, setCopied] = useState(false);
+
+  // Failures are already surfaced through room.error; swallow the rejection.
+  const quietly = (p: Promise<void>) => void p.catch(() => {});
 
   return (
     <div className={styles.lobby}>
@@ -142,7 +146,7 @@ export function LobbyShell({
               </>
             )}
             <div className={styles.onlineActions}>
-              <Button onClick={() => void onCreateRoom(name || "Guest")} disabled={room.busy}>
+              <Button onClick={() => quietly(onCreateRoom(name || "Guest"))} disabled={room.busy}>
                 <i className="fas fa-plus"></i> Create room
               </Button>
               <div className={styles.joinRow}>
@@ -156,7 +160,7 @@ export function LobbyShell({
                 <Button
                   variant="secondary"
                   disabled={room.busy || joinCode.trim().length < 4}
-                  onClick={() => void onJoinRoom(joinCode, name || "Guest")}
+                  onClick={() => quietly(onJoinRoom(joinCode, name || "Guest"))}
                 >
                   Join
                 </Button>
@@ -176,10 +180,15 @@ export function LobbyShell({
               <button
                 type="button"
                 className={styles.shareLink}
-                onClick={() => void navigator.clipboard.writeText(shareUrl)}
+                onClick={() => {
+                  void navigator.clipboard.writeText(shareUrl).then(() => {
+                    setCopied(true);
+                    setTimeout(() => setCopied(false), 1500);
+                  });
+                }}
                 title="Copy link"
               >
-                {shareUrl} <i className="fas fa-copy"></i>
+                {shareUrl} <i className={`fas ${copied ? "fa-check" : "fa-copy"}`}></i>
               </button>
             </p>
             <ul className={styles.seatList}>
@@ -202,16 +211,23 @@ export function LobbyShell({
                 ),
               )}
             </ul>
-            {room.isHost ? (
-              <Button
-                disabled={room.room.seats.length < room.room.seatTarget || room.busy}
-                onClick={() => void onStartOnline()}
-              >
-                <i className="fas fa-play"></i> Start game
-              </Button>
-            ) : (
+            {!room.isHost && (
               <p className={styles.waiting}>Waiting for the host to start…</p>
             )}
+            <div className={styles.onlineActions}>
+              {room.isHost && (
+                <Button
+                  disabled={room.room.seats.length < room.room.seatTarget || room.busy}
+                  onClick={() => quietly(onStartOnline())}
+                >
+                  <i className="fas fa-play"></i> Start game
+                </Button>
+              )}
+              <Button variant="secondary" onClick={room.leave}>
+                <i className="fas fa-arrow-right-from-bracket"></i>{" "}
+                {room.isHost ? "Close room" : "Leave room"}
+              </Button>
+            </div>
             {room.error && <p className={styles.error}>{room.error}</p>}
           </div>
         )}

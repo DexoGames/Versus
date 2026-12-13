@@ -16,6 +16,8 @@ export interface RoomDoc {
   /** Game-specific settings: gridSize/playerCount or matchTarget. */
   config: Json;
   seats: RoomSeat[];
+  /** seats[i].uid, mirrored flat so Firestore rules can check membership. */
+  seatUids: string[];
   /** Seats the game needs before the host can start. */
   seatTarget: number;
   hostUid: string;
@@ -35,7 +37,12 @@ export interface RoomDoc {
   round: number;
   createdAt: number;
   updatedAt: number;
+  /** Firestore TTL field: abandoned rooms are deleted after this. */
+  expireAt: Date;
 }
+
+/** How long a room lives before Firestore's TTL policy may delete it. */
+export const ROOM_TTL_MS = 24 * 60 * 60 * 1000;
 
 /** Human-friendly room codes: no 0/O or 1/I lookalikes. */
 const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";

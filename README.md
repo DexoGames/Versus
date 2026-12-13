@@ -39,19 +39,33 @@ npm test         # engine unit tests (vitest)
 npm run build    # tsc + vite build → dist/
 ```
 
-## Online play (optional)
+## Online play
 
-CPU and hotseat modes work fully offline. Online rooms need a Firebase
-project (Firestore + Anonymous Auth):
+CPU and hotseat modes work fully offline. Online rooms run on a free Firebase
+project (Firestore + Anonymous Auth). Setup is scripted:
 
-1. Copy `.env.example` to `.env` and fill in the web-app config.
-2. Deploy `firestore.rules` (`firebase deploy --only firestore:rules`).
-3. For GitHub Pages, add the same four values as repo Actions secrets.
+```bash
+npx firebase-tools login             # once; opens a browser
+node scripts/setup-online.mjs        # project, web app, DB, rules, TTL, auth, .env
+```
 
-Rooms live at `rooms/{CODE}`; joiners follow `…/gridlock?room=CODE` links.
-Moves are re-validated by every peer's engine before being trusted, and
-Undercut bids use SHA-256 commit-reveal so nobody can peek pre-reveal. The
-Firebase SDK is dynamically imported — offline visitors never download it.
+The script is idempotent. It writes `.env` for local dev and, if `gh` is logged
+in, sets the four `VITE_FIREBASE_*` repo Actions secrets the deploy needs
+(otherwise it prints them to paste under Settings → Secrets → Actions).
+Re-deploy rules after editing them with
+`npx firebase-tools deploy --only firestore`.
+
+- Rooms live at `rooms/{CODE}` and the code rides in the URL
+  (`/gridlock?room=CODE`): it's the share link, and a refresh re-seats you.
+- Sign-in is anonymous and per browser tab, so two tabs are two players.
+- Every peer re-validates incoming moves through its own engine; Undercut bids
+  use SHA-256 commit-reveal so nobody can peek pre-reveal.
+- Rooms carry an `expireAt` (24 h) timestamp. Firestore TTL needs the paid
+  Blaze plan, so on Spark rooms simply stay (a few KB each, well inside the
+  free 1 GiB). On Blaze, add a `fieldOverrides` entry with `"ttl": true` for
+  `rooms.expireAt` in `firestore.indexes.json` and deploy to auto-delete them.
+- The Firebase SDK is dynamically imported, so offline visitors never
+  download it.
 
 ## Deploy
 

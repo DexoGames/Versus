@@ -44,18 +44,24 @@ export function useMatch<S, M>({
   const [thinking, setThinking] = useState(false);
   // Bumped on reset so in-flight CPU timers from a dead game can't fire.
   const generation = useRef(0);
+  // Latest state, updated synchronously so back-to-back moves (and the online
+  // layer) never apply against a stale render.
+  const stateRef = useRef<S>(initialState);
 
   const winResult = engine.checkWinner(state);
   const currentPlayer = engine.currentPlayer(state);
 
+  // Applied outside a setState updater on purpose: updaters must be pure
+  // (StrictMode runs them twice, which would double-send online moves), and
+  // throwing here lets callers catch illegal external moves.
   const apply = useCallback(
     (move: M, external: boolean) => {
-      setState((prev) => {
-        const player = engine.currentPlayer(prev);
-        const next = engine.applyMove(prev, move);
-        if (!external) onMove?.(next, move, player);
-        return next;
-      });
+      const prev = stateRef.current;
+      const player = engine.currentPlayer(prev);
+      const next = engine.applyMove(prev, move);
+      stateRef.current = next;
+      setState(next);
+      if (!external) onMove?.(next, move, player);
     },
     [engine, onMove],
   );
@@ -66,6 +72,7 @@ export function useMatch<S, M>({
   const reset = useCallback((next: S) => {
     generation.current++;
     setThinking(false);
+    stateRef.current = next;
     setState(next);
   }, []);
 

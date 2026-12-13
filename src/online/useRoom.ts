@@ -4,6 +4,7 @@ import { ensureAuth, firestoreModule, getDb, onlineConfigured } from "./firebase
 import {
   generateRoomCode,
   normalizeRoomCode,
+  ROOM_TTL_MS,
   type GameId,
   type RoomDoc,
   type RoomSeat,
@@ -46,6 +47,10 @@ export interface RoomHandle {
   /** Host checkpoint after a resolved Undercut round. */
   checkpointRound: (state: Json, round: number) => Promise<void>;
   finish: () => Promise<void>;
+  /**
+   * Stop following the room. While it is still waiting, a guest also gives
+   * up their seat and the host closes the room for everyone.
+   */
   leave: () => void;
 }
 
@@ -56,6 +61,13 @@ export function useRoom(): RoomHandle {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const unsubscribe = useRef<(() => void) | null>(null);
+  // Mirrors for leave(), which must work from stale closures.
+  const latest = useRef<{ code: string | null; room: RoomDoc | null; uid: string | null }>({
+    code: null,
+    room: null,
+    uid: null,
+  });
+  latest.current = { code, room, uid: myUid };
 
   useEffect(() => {
     return () => unsubscribe.current?.();
@@ -69,8 +81,11 @@ export function useRoom(): RoomHandle {
       ref,
       (snap) => {
         if (!snap.exists()) {
-          setError("Room closed");
+          unsubscribe.current?.();
+          unsubscribe.current = null;
+          setError("That room was closed");
           setRoom(null);
+          setCode(null);
           return;
         }
         setRoom(snap.data() as RoomDoc);
@@ -88,16 +103,17 @@ export function useRoom(): RoomHandle {
         const uid = await ensureAuth();
         setMyUid(uid);
         const [db, fs] = await Promise.all([getDb(), firestoreModule()]);
-        const roomCode = generateRoomCode();
         const seats: RoomSeat[] = [{ uid, name: hostName || "Host", kind: "human" }];
         for (let i = 0; i < cpuSeats; i++) {
           seats.push({ uid: "cpu", name: `CPU ${i + 1}`, kind: "cpu" });
         }
+        const now = Date.now();
         const docData: RoomDoc = {
           game,
           status: "waiting",
           config,
           seats,
+          seatUids: seats.map((s) => s.uid),
           seatTarget,
           hostUid: uid,
           state: initialState,
@@ -107,10 +123,24 @@ export function useRoom(): RoomHandle {
           commits: {},
           reveals: {},
           round: 0,
-          createdAt: Date.now(),
-          updatedAt: Date.now(),
+          createdAt: now,
+          updatedAt: now,
+          expireAt: new Date(now + ROOM_TTL_MS),
         };
-        await fs.setDoc(fs.doc(db, "rooms", roomCode), docData);
+        // Claim a free code atomically so a collision can never clobber
+        // someone else's room.
+        let roomCode = "";
+        for (let attempt = 0; attempt < 5 && !roomCode; attempt++) {
+          const candidate = generateRoomCode();
+          const ref = fs.doc(db, "rooms", candidate);
+          const claimed = await fs.runTransaction(db, async (tx) => {
+            if ((await tx.get(ref)).exists()) return false;
+            tx.set(ref, docData);
+            return true;
+          });
+          if (claimed) roomCode = candidate;
+        }
+        if (!roomCode) throw new Error("Couldn't find a free room code — try again");
         await subscribe(roomCode);
         return roomCode;
       } catch (e) {
@@ -144,6 +174,7 @@ export function useRoom(): RoomHandle {
           if (data.seats.length >= data.seatTarget) throw new Error("Room is full");
           tx.update(ref, {
             seats: [...data.seats, { uid, name: name || "Guest", kind: "human" }],
+            seatUids: [...data.seatUids, uid],
             updatedAt: Date.now(),
           });
         });
@@ -176,15 +207,17 @@ export function useRoom(): RoomHandle {
 
   const sendMove = useCallback<RoomHandle["sendMove"]>(
     async (state, moveJson, mover) => {
-      if (!room) throw new Error("Not in a room");
+      const fs = await firestoreModule();
+      // Server-side increment: two quick moves (Gridlock's double move) can't
+      // both claim the same count from a stale snapshot.
       await update({
         state,
         lastMove: moveJson,
         lastMover: mover,
-        moveCount: room.moveCount + 1,
+        moveCount: fs.increment(1),
       });
     },
-    [room, update],
+    [update],
   );
 
   const sendCommit = useCallback<RoomHandle["sendCommit"]>(
@@ -213,11 +246,39 @@ export function useRoom(): RoomHandle {
   }, [update]);
 
   const leave = useCallback(() => {
+    const { code: leftCode, room: leftRoom, uid } = latest.current;
     unsubscribe.current?.();
     unsubscribe.current = null;
     setCode(null);
     setRoom(null);
     setError(null);
+    if (!leftCode || !leftRoom || !uid || leftRoom.status !== "waiting") return;
+
+    // Best effort: free the seat (guest) or close the room (host).
+    void (async () => {
+      try {
+        const [db, fs] = await Promise.all([getDb(), firestoreModule()]);
+        const ref = fs.doc(db, "rooms", leftCode);
+        if (leftRoom.hostUid === uid) {
+          await fs.deleteDoc(ref);
+          return;
+        }
+        await fs.runTransaction(db, async (tx) => {
+          const fresh = await tx.get(ref);
+          if (!fresh.exists()) return;
+          const data = fresh.data() as RoomDoc;
+          if (data.status !== "waiting") return;
+          const keep = data.seats.map((_, i) => i).filter((i) => data.seats[i].uid !== uid);
+          tx.update(ref, {
+            seats: keep.map((i) => data.seats[i]),
+            seatUids: keep.map((i) => data.seatUids[i]),
+            updatedAt: Date.now(),
+          });
+        });
+      } catch (e) {
+        console.warn("Couldn't clean up room on leave", e);
+      }
+    })();
   }, []);
 
   const mySeat = room && myUid ? room.seats.findIndex((s) => s.uid === myUid) : -1;

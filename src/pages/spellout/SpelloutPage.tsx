@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
 import { GAMES_DATA } from "../../data/games";
 import { chooseSpelloutLetter } from "../../games/spellout/ai";
 import { Dictionary, loadDictionary } from "../../games/spellout/dictionary";
@@ -7,9 +6,9 @@ import { createInitialSpellout, createSpelloutEngine } from "../../games/spellou
 import type { SpelloutMove, SpelloutState } from "../../games/spellout/types";
 import { difficultyInfo, type Difficulty, type SeatConfig } from "../../games/types";
 import { useMatch } from "../../hooks/useMatch";
-import { getDisplayName } from "../../online/firebase";
 import { useOnlineSync } from "../../online/useOnlineSync";
 import { useRoom } from "../../online/useRoom";
+import { useRoomLink } from "../../online/useRoomLink";
 import { GameOverCard } from "../../components/game/GameOverCard";
 import { LobbyShell, type LobbyMode } from "../../components/game/LobbyShell";
 import { MatchLayout } from "../../components/game/MatchLayout";
@@ -26,8 +25,8 @@ interface MatchSetup {
 }
 
 export function SpelloutPage() {
-  const [searchParams] = useSearchParams();
-  const roomParam = searchParams.get("room");
+  const room = useRoom();
+  const roomParam = useRoomLink(room);
 
   const [dict, setDict] = useState<Dictionary | null>(null);
   const [dictError, setDictError] = useState<string | null>(null);
@@ -36,7 +35,6 @@ export function SpelloutPage() {
   const [playerCount, setPlayerCount] = useState(2);
   const [setup, setSetup] = useState<MatchSetup | null>(null);
   const [matchKey, setMatchKey] = useState(0);
-  const room = useRoom();
 
   useEffect(() => {
     loadDictionary()
@@ -44,12 +42,6 @@ export function SpelloutPage() {
       .catch((e) => setDictError(e instanceof Error ? e.message : String(e)));
   }, []);
 
-  useEffect(() => {
-    if (roomParam && room.configured && !room.room && !room.busy && !room.error) {
-      void room.joinRoom(roomParam, getDisplayName() || "Guest");
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [roomParam, room.configured]);
 
   useEffect(() => {
     if (!room.room || room.room.status !== "active" || setup?.online) return;
@@ -63,6 +55,11 @@ export function SpelloutPage() {
     setMatchKey((k) => k + 1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [room.room?.status]);
+
+  const exitMatch = () => {
+    if (setup?.online) room.leave();
+    setSetup(null);
+  };
 
   const startLocal = () => {
     const seats: SeatConfig[] = [];
@@ -98,7 +95,7 @@ export function SpelloutPage() {
   );
 
   return (
-    <GamePageFrame game={GAME} inMatch={Boolean(setup)} onExitMatch={() => setSetup(null)}>
+    <GamePageFrame game={GAME} inMatch={Boolean(setup)} onExitMatch={exitMatch}>
       {dictError ? (
         <p style={{ padding: "40px 0", fontFamily: "var(--font-mono)" }}>
           Couldn't load the dictionary: {dictError}

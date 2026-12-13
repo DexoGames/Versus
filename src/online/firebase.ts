@@ -53,14 +53,35 @@ export function firestoreModule() {
   return import("firebase/firestore");
 }
 
-/** Anonymous sign-in on demand; resolves to a stable per-browser uid. */
-export async function ensureAuth(): Promise<string> {
-  const app = await ensureApp();
-  const { getAuth, signInAnonymously } = await import("firebase/auth");
-  const auth = getAuth(app);
-  if (auth.currentUser) return auth.currentUser.uid;
-  const cred = await signInAnonymously(auth);
-  return cred.user.uid;
+let uidPromise: Promise<string> | null = null;
+
+/**
+ * Anonymous sign-in on demand; resolves to a uid that is stable per browser
+ * tab. Session persistence means a reload keeps your seat in a room, while a
+ * second tab is a separate player (handy for testing against yourself).
+ *
+ * Memoized: concurrent callers must share one sign-in, or two racing
+ * signInAnonymously calls mint two users and the seat ends up owned by a uid
+ * that is no longer the signed-in one.
+ */
+export function ensureAuth(): Promise<string> {
+  if (!uidPromise) {
+    uidPromise = (async () => {
+      const [app, authModule] = await Promise.all([ensureApp(), import("firebase/auth")]);
+      const { initializeAuth, browserSessionPersistence, signInAnonymously } = authModule;
+      const auth = initializeAuth(app, { persistence: browserSessionPersistence });
+      // Wait for a persisted session to be restored before deciding to sign
+      // in, otherwise a reload would mint a fresh uid and lose its seat.
+      await auth.authStateReady();
+      if (auth.currentUser) return auth.currentUser.uid;
+      const cred = await signInAnonymously(auth);
+      return cred.user.uid;
+    })().catch((e) => {
+      uidPromise = null; // allow a retry after e.g. a network failure
+      throw e;
+    });
+  }
+  return uidPromise;
 }
 
 const NAME_KEY = "versus-display-name";

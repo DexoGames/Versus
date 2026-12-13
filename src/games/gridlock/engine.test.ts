@@ -178,3 +178,25 @@ describe("sim invariants", () => {
     expect(movesForPlayer(sim, 0).length).toBeGreaterThan(0);
   });
 });
+
+describe("gridlock online wire format", () => {
+  it("serializes without nested arrays and round-trips", () => {
+    let state = createInitialGridlock(5, 2);
+    state = move(state, 3, 0);
+    state = move(state, 0, 3);
+    const json = gridlockEngine.serialize(state);
+    const hasNestedArray = (v: unknown): boolean =>
+      Array.isArray(v)
+        ? v.some((x) => Array.isArray(x) || hasNestedArray(x))
+        : v !== null && typeof v === "object"
+          ? Object.values(v).some(hasNestedArray)
+          : false;
+    expect(hasNestedArray(json)).toBe(false);
+    // Simulate the Firestore trip (plain JSON) and keep playing.
+    const back = gridlockEngine.deserialize(JSON.parse(JSON.stringify(json)));
+    expect(back).toEqual(state);
+    expect(gridlockEngine.applyMove(back, { x: 0, y: 2 })).toEqual(
+      move(state, 0, 2),
+    );
+  });
+});
