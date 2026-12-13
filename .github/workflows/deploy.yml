@@ -18,12 +18,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      # Firebase web config (public identifiers, kept out of git via secrets).
-      VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
-      VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
-      VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
-      VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
+    # Firebase web config comes from the committed .env (public identifiers).
+    # Don't set VITE_FIREBASE_* here: env vars override .env, even when empty.
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

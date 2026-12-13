@@ -46,14 +46,15 @@ project (Firestore + Anonymous Auth). Setup is scripted:
 
 ```bash
 npx firebase-tools login             # once; opens a browser
-node scripts/setup-online.mjs        # project, web app, DB, rules, TTL, auth, .env
+node scripts/setup-online.mjs        # project, web app, DB, rules, auth, .env
 ```
 
-The script is idempotent. It writes `.env` for local dev and, if `gh` is logged
-in, sets the four `VITE_FIREBASE_*` repo Actions secrets the deploy needs
-(otherwise it prints them to paste under Settings → Secrets → Actions).
-Re-deploy rules after editing them with
-`npx firebase-tools deploy --only firestore`.
+The script is idempotent and writes `.env`, which is committed on purpose: a
+Firebase web config is a set of public identifiers that ships in the site
+bundle anyway, so the deploy build simply reads it (no repo secrets needed).
+Access control lives in `firestore.rules`, and the project has no billing
+account, so nobody can run up charges with the key. Re-deploy rules after
+editing them with `npx firebase-tools deploy --only firestore`.
 
 - Rooms live at `rooms/{CODE}` and the code rides in the URL
   (`/gridlock?room=CODE`): it's the share link, and a refresh re-seats you.

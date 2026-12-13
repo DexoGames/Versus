@@ -11,10 +11,11 @@
  *   3. deploys Firestore (enabling the API and creating the database in the
  *      location set in firebase.json on first run), firestore.rules, the
  *      index config and anonymous auth,
- *   4. sets the four VITE_FIREBASE_* GitHub Actions secrets if `gh` is
- *      logged in (otherwise prints them for you to paste).
+ *
+ * Commit the resulting .env: it holds only public web-config identifiers
+ * (they ship in the site bundle anyway) and the deploy build reads it.
  */
-import { execFileSync, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -98,7 +99,9 @@ const env = {
 };
 writeFileSync(
   resolve(root, ".env"),
-  "# Written by scripts/setup-online.mjs — Firebase web config (public identifiers).\n" +
+  "# Firebase web config, written by scripts/setup-online.mjs. Committed on purpose:\n" +
+    "# these are public identifiers that ship in the site bundle; access is\n" +
+    "# enforced by firestore.rules, and the project has no billing attached.\n" +
     Object.entries(env)
       .map(([k, v]) => `${k}=${v}`)
       .join("\n") +
@@ -110,19 +113,4 @@ console.log("  wrote .env");
 step("Deploying Firestore, rules and anonymous sign-in");
 firebase(["deploy", "--only", "firestore,auth", "--project", projectId], { json: false });
 
-// 4. GitHub Actions secrets
-step("GitHub Actions secrets");
-const ghOk = spawnSync("gh", ["auth", "status"], { stdio: "ignore" }).status === 0;
-if (ghOk) {
-  for (const [k, v] of Object.entries(env)) {
-    execFileSync("gh", ["secret", "set", k, "--body", v], { cwd: root, stdio: "inherit" });
-  }
-  console.log("  set all four");
-} else {
-  console.log(
-    "  gh isn't logged in. Add these at GitHub → repo → Settings → Secrets and variables → Actions:",
-  );
-  for (const [k, v] of Object.entries(env)) console.log(`    ${k} = ${v}`);
-}
-
-console.log("\n✓ Online play is configured. `npm run dev` now shows the Online tab.");
+console.log("\n✓ Online play is configured. Commit .env and push to deploy.");
