@@ -59,8 +59,32 @@ export function normalizeRoomCode(raw: string): string {
   return raw.trim().toUpperCase().replace(/[^A-Z2-9]/g, "");
 }
 
+const STATUS_RANK: Record<RoomStatus, number> = { waiting: 0, active: 1, finished: 2 };
+
+/**
+ * Is `next` older than `prev`? Snapshots arrive from the listener, polls and
+ * our own writes in any order, so a late one must never rewind the game.
+ * Seats can come and go while waiting, so there the latest arrival wins.
+ */
+export function isStale(prev: RoomDoc | null, next: RoomDoc): boolean {
+  if (!prev) return false;
+  const progress = (d: RoomDoc) => [
+    STATUS_RANK[d.status],
+    d.round,
+    d.moveCount,
+    Object.keys(d.commits).length,
+    Object.keys(d.reveals).length,
+  ];
+  const a = progress(prev);
+  const b = progress(next);
+  const i = a.findIndex((v, k) => v !== b[k]);
+  return i !== -1 && b[i] < a[i];
+}
+
 /** SHA-256 hex of a bid + salt, the Undercut commitment. */
 export async function hashBid(bid: number, salt: string): Promise<string> {
+  // Browsers only expose crypto.subtle on https (and localhost).
+  if (!crypto.subtle) throw new Error("Online Undercut needs a secure (https) connection");
   const data = new TextEncoder().encode(`${bid}|${salt}`);
   const digest = await crypto.subtle.digest("SHA-256", data);
   return Array.from(new Uint8Array(digest))

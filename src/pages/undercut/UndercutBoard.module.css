@@ -16,12 +16,25 @@
     gap: 12px;
 }
 
+.position {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+}
+
 .roundTag {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    text-transform: uppercase;
+    color: var(--bone);
+}
+
+.turnTag {
     font-family: var(--font-mono);
     font-weight: 700;
-    font-size: 0.64rem;
+    font-size: 0.74rem;
     text-transform: uppercase;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.1em;
     color: var(--bone-dim);
 }
 
@@ -108,12 +121,16 @@
     flex-direction: column;
     gap: 16px;
     animation: revealIn 0.35s ease;
-    transition: opacity 0.4s ease;
 }
 
 /* when it's your turn, the finished last hand recedes so the picker leads */
-.revealDim {
-    opacity: 0.32;
+.revealDim .axis {
+    opacity: 0.4;
+}
+
+.revealDim .stepLabel {
+    font-weight: 400;
+    color: var(--bone-dim);
 }
 
 @keyframes revealIn {
@@ -125,6 +142,7 @@
     position: relative;
     height: 108px;
     margin: 0 18px;
+    transition: opacity 0.4s ease;
 }
 
 .axisLine {
@@ -256,6 +274,57 @@
     gap: 16px;
     min-height: 120px;
     justify-content: center;
+}
+
+.prompt {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-align: center;
+    color: var(--bone);
+}
+
+/* locked in: the others' hidden numbers, pulsing until each one is chosen */
+.waiting {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    animation: revealIn 0.35s ease;
+}
+
+.waitSeats {
+    display: flex;
+    gap: 14px;
+}
+
+.waitToken {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 2px solid var(--pc);
+    color: var(--pc);
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+}
+
+.waitTokenOpen {
+    border-style: dashed;
+    animation: waitPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes waitPulse {
+    0%, 100% { opacity: 0.45; transform: scale(0.94); }
+    50% { opacity: 1; transform: scale(1.06); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .waitTokenOpen {
+        animation: none;
+    }
 }
 
 /* round one: a grid of equal keys — 10 across, 5×2 on small screens */

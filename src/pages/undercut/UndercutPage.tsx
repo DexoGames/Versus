@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { GAMES_DATA } from "../../data/games";
 import { chooseUndercutBid } from "../../games/undercut/ai";
 import { bidRange, createInitial, undercutEngine } from "../../games/undercut/engine";
@@ -6,7 +6,7 @@ import type { UndercutState } from "../../games/undercut/types";
 import { difficultyInfo, type Difficulty, type Json, type SeatConfig } from "../../games/types";
 import { useMatch } from "../../hooks/useMatch";
 import { hashBid, randomSalt } from "../../online/roomTypes";
-import { useRoom, type RoomHandle } from "../../online/useRoom";
+import { connectionStatus, useRoom, type RoomHandle } from "../../online/useRoom";
 import { useRoomLink } from "../../online/useRoomLink";
 import { GameOverCard } from "../../components/game/GameOverCard";
 import { LobbyShell, type LobbyMode } from "../../components/game/LobbyShell";
@@ -48,7 +48,7 @@ export function UndercutPage() {
             : seat.kind === "cpu"
               ? "cpu"
               : "remote",
-        name: seat.name,
+        name: i === room.mySeat ? "You" : seat.name,
         difficulty: 2,
       })),
       matchTarget: (doc.config.matchTarget as number) ?? 3,
@@ -250,6 +250,11 @@ function UndercutLocalMatch({
           setGateOpened(null);
           match.submitMove(n);
         }}
+        myBid={(() => {
+          const seat = hotseat ? -1 : setup.seats.findIndex((s) => s.kind === "human");
+          const bid = state.pendingBids[seat] ?? null;
+          return bid === null ? null : { seat, bid };
+        })()}
         gate={gateActive ? activeSeat.name : null}
         onGateOpen={() => setGateOpened({ hand, player: currentPlayer })}
         onMatchOver={() => setMatchOver(true)}
@@ -303,116 +308,105 @@ function UndercutOnlineMatch({
   );
   const [verifyError, setVerifyError] = useState<string | null>(null);
   const store = useRef(secretStore(room.code)).current;
-  const secret = useRef<Secret | null>(
-    store.get(`${room.room?.round ?? 0}:${room.mySeat}`),
-  );
+  const [, refresh] = useState(0);
+  // Sends retry inside useRoom until they land, so once per session is enough.
   const sentKeys = useRef(new Set<string>());
-  const applyingRound = useRef(-1);
+  const verifying = useRef(-1);
 
   const doc = room.room;
-  const roundNo = doc?.round ?? 0;
+  const { mySeat, isHost } = room;
+  /** The hand being played here. The room may briefly be one ahead or behind. */
+  const hand = state.history.length;
+  const inStep = doc?.round === hand && !state.over;
+  const mySecret = store.get(`${hand}:${mySeat}`);
 
-  const placeBid = useCallback(
-    async (bid: number) => {
-      if (!doc || secret.current) return;
-      const salt = randomSalt();
-      secret.current = { bid, salt };
-      store.set(`${roundNo}:${room.mySeat}`, secret.current);
-      const hash = await hashBid(bid, salt);
-      await room.sendCommit(room.mySeat, hash);
-    },
-    [doc, room],
-  );
+  const once = (key: string, run: () => Promise<void>) => {
+    if (sentKeys.current.has(key)) return;
+    sentKeys.current.add(key);
+    run().catch((e) => setVerifyError(e instanceof Error ? e.message : String(e)));
+  };
 
-  // Host: choose + commit bids for CPU seats each hand.
+  // The room has moved past our hand (its reveals and close often arrive as
+  // one update, or we were asleep): take the settled state.
   useEffect(() => {
-    if (!doc || !room.isHost || state.over) return;
+    if (!doc?.state || doc.round <= hand) return;
+    setState(undercutEngine.deserialize(doc.state as Json));
+  }, [doc, hand]);
+
+  // Commit, then reveal once everyone has committed, for each seat this client
+  // runs: its own, plus the CPU seats when hosting. Driven by what the room is
+  // missing, so a reload at any point picks up where it left off.
+  useEffect(() => {
+    if (!doc || !inStep) return;
+    const allCommitted = Object.keys(doc.commits).length >= doc.seatTarget;
     doc.seats.forEach((seat, i) => {
-      if (seat.kind !== "cpu") return;
-      const key = `commit:${roundNo}:${i}`;
-      if (doc.commits[String(i)] || sentKeys.current.has(key)) return;
-      sentKeys.current.add(key);
-      const bid = chooseUndercutBid(state, i, 2);
-      const salt = randomSalt();
-      store.set(`${roundNo}:${i}`, { bid, salt });
-      void hashBid(bid, salt).then((h) => room.sendCommit(i, h));
+      const cpu = seat.kind === "cpu" && isHost;
+      if (i !== mySeat && !cpu) return;
+      const id = `${hand}:${i}`;
+      let secret = store.get(id);
+      if (!secret && cpu && !doc.commits[i]) {
+        secret = { bid: chooseUndercutBid(state, i, 2), salt: randomSalt() };
+        store.set(id, secret);
+      }
+      if (!secret) return;
+      const { bid, salt } = secret;
+      if (!doc.commits[i]) {
+        once(`commit:${id}`, async () =>
+          room.sendCommit(hand, i, await hashBid(bid, salt)),
+        );
+      } else if (allCommitted && !doc.reveals[i]) {
+        once(`reveal:${id}`, () => room.sendReveal(hand, i, bid, salt));
+      }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [doc?.commits, doc?.round, state]);
+  }, [doc, state, mySecret?.salt]);
 
-  // Everyone committed → reveal (mine + host-run CPU seats).
+  // Everyone revealed: verify commitments and apply the hand. Every client
+  // works out the same result, so whoever gets there first closes the hand.
   useEffect(() => {
-    if (!doc) return;
-    const committed = Object.keys(doc.commits ?? {}).length;
-    if (committed < doc.seatTarget) return;
-
-    if (secret.current && !doc.reveals?.[String(room.mySeat)]) {
-      const key = `reveal:${roundNo}:${room.mySeat}`;
-      if (!sentKeys.current.has(key)) {
-        sentKeys.current.add(key);
-        void room.sendReveal(room.mySeat, secret.current.bid, secret.current.salt);
-      }
-    }
-    if (room.isHost) {
-      doc.seats.forEach((seat, i) => {
-        if (seat.kind !== "cpu") return;
-        const cpuSecret = store.get(`${roundNo}:${i}`);
-        if (!cpuSecret || doc.reveals?.[String(i)]) return;
-        const key = `reveal:${roundNo}:${i}`;
-        if (sentKeys.current.has(key)) return;
-        sentKeys.current.add(key);
-        void room.sendReveal(i, cpuSecret.bid, cpuSecret.salt);
-      });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [doc?.commits, doc?.reveals]);
-
-  // Everyone revealed → verify commitments, apply the hand locally.
-  useEffect(() => {
-    if (!doc || state.over) return;
-    const reveals = doc.reveals ?? {};
-    if (Object.keys(reveals).length < doc.seatTarget) return;
-    if (state.history.length !== roundNo || applyingRound.current === roundNo) return;
-    applyingRound.current = roundNo;
+    if (!doc || !inStep || verifying.current === hand) return;
+    if (Object.keys(doc.reveals).length < doc.seatTarget) return;
+    verifying.current = hand;
 
     void (async () => {
-      for (let i = 0; i < doc.seatTarget; i++) {
-        const reveal = reveals[String(i)];
-        const commit = doc.commits?.[String(i)];
-        if (!reveal || !commit || (await hashBid(reveal.bid, reveal.salt)) !== commit) {
-          setVerifyError(`Number verification failed for seat ${i + 1}`);
-          return;
-        }
-      }
       let next = state;
       try {
         for (let i = 0; i < doc.seatTarget; i++) {
-          next = undercutEngine.applyMove(next, reveals[String(i)].bid);
+          const { bid, salt } = doc.reveals[i];
+          if ((await hashBid(bid, salt)) !== doc.commits[i]) {
+            setVerifyError(`Number verification failed for ${doc.seats[i].name}`);
+            return;
+          }
+          next = undercutEngine.applyMove(next, bid);
         }
       } catch {
         setVerifyError("A player revealed an illegal number");
         return;
       }
-      secret.current = null;
-      setState(next);
-      if (room.isHost) {
-        void room.checkpointRound(undercutEngine.serialize(next), roundNo + 1);
-      }
+      setState((cur) => (cur.history.length === hand ? next : cur));
+      void room.checkpointRound(undercutEngine.serialize(next), hand);
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [doc?.reveals, state]);
+  }, [doc, state]);
 
   const winResult = undercutEngine.checkWinner(state);
-  const myCommitted = Boolean(doc?.commits?.[String(room.mySeat)]) || secret.current !== null;
-  const lockedSeats = setup.seats.map((_, i) => Boolean(doc?.commits?.[String(i)]));
-  const padRange = !winResult.over && !myCommitted ? bidRange(state, room.mySeat) : null;
+  const lockedSeats = setup.seats.map(
+    (_, i) => (i === mySeat && mySecret !== null) || (inStep && Boolean(doc?.commits[i])),
+  );
+  const canBid = !winResult.over && !lockedSeats[mySeat];
+
+  const placeBid = (bid: number) => {
+    if (!canBid) return;
+    store.set(`${hand}:${mySeat}`, { bid, salt: randomSalt() });
+    refresh((n) => n + 1); // the commit effect sends it
+  };
 
   // Same as local: hold the game-over card until the board has settled.
   const [matchOver, setMatchOver] = useState(false);
 
   return (
     <MatchLayout
-      status={verifyError ?? undefined}
+      status={verifyError ?? connectionStatus(room) ?? undefined}
       overlay={
         matchOver ? (
           <GameOverCard
@@ -428,9 +422,10 @@ function UndercutOnlineMatch({
         state={state}
         seats={setup.seats}
         lockedSeats={lockedSeats}
-        padRange={padRange}
-        padAnchor={!winResult.over && !myCommitted ? state.lastBids[room.mySeat] : 0}
-        onBid={(n) => void placeBid(n)}
+        padRange={canBid ? bidRange(state, mySeat) : null}
+        padAnchor={canBid ? state.lastBids[mySeat] : 0}
+        onBid={placeBid}
+        myBid={mySecret && !winResult.over ? { seat: mySeat, bid: mySecret.bid } : null}
         gate={null}
         onGateOpen={() => {}}
         onMatchOver={() => setMatchOver(true)}

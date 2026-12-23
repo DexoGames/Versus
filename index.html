@@ -6,6 +6,12 @@
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>Versus - Gridlock and More!</title>
+    <script>
+        // Browsers disable crypto.subtle (needed for online play) on plain http.
+        if (location.protocol === "http:" && location.hostname.endsWith("dexo.games")) {
+            location.replace("https:" + location.href.slice(5));
+        }
+    </script>
     <meta name="description" content="Versus — play Dexo's games head-to-head, against the CPU or a friend.">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>

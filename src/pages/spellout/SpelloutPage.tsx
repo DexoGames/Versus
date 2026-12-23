@@ -7,7 +7,7 @@ import type { SpelloutMove, SpelloutState } from "../../games/spellout/types";
 import { difficultyInfo, type Difficulty, type SeatConfig } from "../../games/types";
 import { useMatch } from "../../hooks/useMatch";
 import { useOnlineSync } from "../../online/useOnlineSync";
-import { useRoom } from "../../online/useRoom";
+import { connectionStatus, useRoom } from "../../online/useRoom";
 import { useRoomLink } from "../../online/useRoomLink";
 import { GameOverCard } from "../../components/game/GameOverCard";
 import { LobbyShell, type LobbyMode } from "../../components/game/LobbyShell";
@@ -48,7 +48,7 @@ export function SpelloutPage() {
     setSetup({
       seats: room.room.seats.map((seat, i) => ({
         kind: i === room.mySeat ? "human" : "remote",
-        name: seat.name,
+        name: i === room.mySeat ? "You" : seat.name,
       })),
       online: true,
     });
@@ -227,7 +227,7 @@ function SpelloutMatch({
           won={winResult.over && winResult.winners.includes(i)}
         />
       ))}
-      status={status}
+      status={setup.online ? (connectionStatus(room) ?? status) : status}
       overlay={
         winResult.over ? (
           <GameOverCard

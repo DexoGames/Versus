@@ -59,6 +59,11 @@ editing them with `npx firebase-tools deploy --only firestore`.
 - Rooms live at `rooms/{CODE}` and the code rides in the URL
   (`/gridlock?room=CODE`): it's the share link, and a refresh re-seats you.
 - Sign-in is anonymous and per browser tab, so two tabs are two players.
+- Reads use a realtime listener backed by a light poll; writes are REST
+  transactions that retry until they land, so a dropped connection or a reload
+  at any point catches up by itself (`src/online/useRoom.ts`).
+- Undercut needs `crypto.subtle`, which browsers only expose on https, so
+  `index.html` redirects http visitors.
 - Every peer re-validates incoming moves through its own engine; Undercut bids
   use SHA-256 commit-reveal so nobody can peek pre-reveal.
 - Rooms carry an `expireAt` (24 h) timestamp. Firestore TTL needs the paid

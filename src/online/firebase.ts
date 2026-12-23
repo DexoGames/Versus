@@ -1,5 +1,6 @@
 import type { FirebaseApp } from "firebase/app";
 import type { Firestore } from "firebase/firestore";
+import type { Firestore as LiteFirestore } from "firebase/firestore/lite";
 
 /**
  * Firebase bootstrap. Config comes from Vite env vars so keys stay out of
@@ -21,6 +22,7 @@ export const onlineConfigured = Boolean(config.apiKey && config.projectId);
 
 let appPromise: Promise<FirebaseApp> | null = null;
 let dbPromise: Promise<Firestore> | null = null;
+let restPromise: Promise<Rest> | null = null;
 
 async function ensureApp(): Promise<FirebaseApp> {
   if (!onlineConfigured) {
@@ -35,22 +37,51 @@ async function ensureApp(): Promise<FirebaseApp> {
         appId: config.appId,
       }),
     );
+    appPromise.catch(() => (appPromise = null));
   }
   return appPromise;
 }
 
-export async function getDb(): Promise<Firestore> {
-  if (!dbPromise) {
-    dbPromise = Promise.all([ensureApp(), import("firebase/firestore")]).then(
-      ([app, { getFirestore }]) => getFirestore(app),
-    );
-  }
-  return dbPromise;
+/** Forget a failed load (e.g. a dropped connection) so the next call retries. */
+function retryable<T>(promise: Promise<T>, clear: () => void): Promise<T> {
+  return promise.catch((e) => {
+    clear();
+    throw e;
+  });
 }
 
-/** The firestore module itself, for doc/onSnapshot/transaction helpers. */
-export function firestoreModule() {
-  return import("firebase/firestore");
+/**
+ * The realtime client, used only to listen. Long polling is forced because
+ * the default streaming transport can connect and then silently deliver
+ * nothing (Safari, and any browser behind a buffering proxy).
+ */
+export function getRealtime() {
+  dbPromise ??= retryable(
+    Promise.all([ensureApp(), import("firebase/firestore")]).then(
+      ([app, { initializeFirestore }]) =>
+        initializeFirestore(app, { experimentalForceLongPolling: true }),
+    ),
+    () => (dbPromise = null),
+  );
+  return Promise.all([dbPromise, import("firebase/firestore")]);
+}
+
+type Rest = { db: LiteFirestore; fs: typeof import("firebase/firestore/lite") };
+
+/**
+ * The REST client, used for every write and for polling. Each call is one
+ * ordinary request that either lands or fails, so it keeps working when the
+ * realtime channel doesn't.
+ */
+export function getRest(): Promise<Rest> {
+  restPromise ??= retryable(
+    Promise.all([ensureApp(), import("firebase/firestore/lite")]).then(([app, fs]) => ({
+      db: fs.getFirestore(app),
+      fs,
+    })),
+    () => (restPromise = null),
+  );
+  return restPromise;
 }
 
 let uidPromise: Promise<string> | null = null;

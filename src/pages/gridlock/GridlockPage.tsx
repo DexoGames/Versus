@@ -6,7 +6,7 @@ import type { GridlockState, Point } from "../../games/gridlock/types";
 import { difficultyInfo, type Difficulty, type Json, type SeatConfig } from "../../games/types";
 import { useMatch } from "../../hooks/useMatch";
 import { useOnlineSync } from "../../online/useOnlineSync";
-import { useRoom } from "../../online/useRoom";
+import { connectionStatus, useRoom } from "../../online/useRoom";
 import { useRoomLink } from "../../online/useRoomLink";
 import { GameOverCard } from "../../components/game/GameOverCard";
 import { LobbyShell, type LobbyMode } from "../../components/game/LobbyShell";
@@ -48,7 +48,7 @@ export function GridlockPage() {
     const doc = room.room;
     const seats: SeatConfig[] = doc.seats.map((seat, i) => ({
       kind: i === room.mySeat ? "human" : "remote",
-      name: seat.name,
+      name: i === room.mySeat ? "You" : seat.name,
     }));
     setSetup({
       seats,
@@ -226,7 +226,7 @@ function GridlockMatch({
 
   return (
     <MatchLayout
-      status={status}
+      status={setup.online ? (connectionStatus(room) ?? status) : status}
       overlay={
         winResult.over ? (
           <GameOverCard

@@ -16,6 +16,8 @@ interface UndercutBoardProps {
   /** The local bidder's previous bid (0 on a fresh round) — drives lower/hold/higher. */
   padAnchor: number;
   onBid: (n: number) => void;
+  /** This player's locked-in number, shown while the others decide. */
+  myBid: { seat: number; bid: number } | null;
   /** Hotseat privacy gate: who must confirm before the pad shows. */
   gate: string | null;
   onGateOpen: () => void;
@@ -54,13 +56,16 @@ function buildRevealSteps(hand: RoundRecord, seats: SeatConfig[]): RevealStep[] 
       .map((b, i) => (b === v ? (seats[i]?.name ?? `P${i + 1}`) : null))
       .filter(Boolean)
       .join(" & ");
+  /** "Bob leads", but "You lead" and "Bob & Sam lead". */
+  const act = (v: number, verb: string) =>
+    hand.bids.filter((b) => b === v).length > 1 ? `${nameAt(v)} ${verb}` : conjugate(nameAt(v), verb);
 
   const steps: RevealStep[] = [];
   let crown = values[0];
   steps.push({
     crown,
     kind: "lead",
-    label: `${crown} is the highest — ${nameAt(crown)} leads`,
+    label: `${crown} is the highest — ${act(crown, "lead")}`,
   });
   for (let i = 1; i < values.length; i++) {
     const v = values[i];
@@ -70,7 +75,7 @@ function buildRevealSteps(hand: RoundRecord, seats: SeatConfig[]): RevealStep[] 
       steps.push({
         crown,
         kind: "steal",
-        label: `UNDERCUT! ${nameAt(v)} ducks ${gap} below and steals it`,
+        label: `UNDERCUT! ${act(v, "duck")} ${gap} below to steal it`,
       });
     } else {
       steps.push({
@@ -91,6 +96,14 @@ function buildRevealSteps(hand: RoundRecord, seats: SeatConfig[]): RevealStep[] 
   return steps;
 }
 
+/** Which round, and which turn within it, is being played (or just ended it). */
+function position(state: UndercutState): { round: number; turn: number } {
+  const last = state.rounds[state.rounds.length - 1];
+  if (state.over && last) return { round: state.rounds.length, turn: last.hands };
+  const closed = state.rounds.reduce((sum, r) => sum + r.hands, 0);
+  return { round: state.rounds.length + 1, turn: state.history.length - closed + 1 };
+}
+
 export function UndercutBoard({
   state,
   seats,
@@ -98,6 +111,7 @@ export function UndercutBoard({
   padRange,
   padAnchor,
   onBid,
+  myBid,
   gate,
   onGateOpen,
   onMatchOver,
@@ -111,19 +125,25 @@ export function UndercutBoard({
     [lastHand, seats],
   );
 
-  // Step the reveal narration forward each time a hand lands.
-  const [stepIdx, setStepIdx] = useState(0);
+  // Step the reveal narration forward each time a hand lands. A hand that was
+  // already settled when the board opened doesn't replay.
+  const handCount = state.history.length;
+  const [reveal, setReveal] = useState({ hand: handCount, idx: Infinity });
+  const stepIdx = Math.min(reveal.hand === handCount ? reveal.idx : 0, steps.length - 1);
   useEffect(() => {
-    if (steps.length === 0) return;
-    setStepIdx(0);
-    const iv = setInterval(() => {
-      setStepIdx((s) => (s >= steps.length - 1 ? s : s + 1));
-    }, STEP_MS);
-    return () => clearInterval(iv);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.history.length]);
+    if (reveal.hand === handCount) return;
+    setReveal({ hand: handCount, idx: 0 });
+  }, [reveal.hand, handCount]);
+  useEffect(() => {
+    if (reveal.hand !== handCount || reveal.idx >= steps.length - 1) return;
+    const t = setTimeout(
+      () => setReveal((r) => (r.hand === handCount ? { ...r, idx: r.idx + 1 } : r)),
+      STEP_MS,
+    );
+    return () => clearTimeout(t);
+  }, [reveal, handCount, steps.length]);
 
-  const step = steps.length > 0 ? steps[Math.min(stepIdx, steps.length - 1)] : null;
+  const step = steps.length > 0 ? steps[stepIdx] : null;
   const revealDone = step?.kind === "result";
   const drawHand = revealDone && lastHand !== null && lastHand.winner === -1;
   const revealMs = steps.length * STEP_MS;
@@ -136,11 +156,18 @@ export function UndercutBoard({
   const [animatedHands, setAnimatedHands] = useState(state.history.length);
   const busy = state.history.length > animatedHands;
 
-  // Once the reveal has played out and it's this client's turn, dim the last
-  // hand so the eye moves to the picker — the only cue that input is wanted.
-  // (Not while busy: the pad is still withheld, so there's nothing to lead to.)
-  const awaitingInput = !state.over && padRange !== null;
-  const dimReveal = revealDone && awaitingInput && !busy;
+  // Between reveals the board is either asking for a number or waiting on the
+  // others. Waiting clears the last result off the line: it shows this turn.
+  // So does a new round, where the last result no longer limits the next pick.
+  const waiting = !state.over && !busy && !gate && padRange === null;
+  const picking = !state.over && !busy && !waiting;
+  const newRound = picking && position(state).turn === 1;
+  const shownHand = waiting || newRound ? null : lastHand;
+  const waitingFor = seats.filter((_, i) => !lockedSeats[i]).map((s) => s.name);
+  const tokens = seats.flatMap((seat, i) => {
+    const value = shownHand ? shownHand.bids[i] : myBid?.seat === i ? myBid.bid : null;
+    return value == null ? [] : [{ seat, i, value }];
+  });
 
   // The standings lag the reveal: scores, pips and the round reset only move
   // after the hand has finished animating. A round-winning hand therefore
@@ -149,6 +176,7 @@ export function UndercutBoard({
   const [disp, setDisp] = useState(() => ({
     scores: state.scores.slice(),
     roundWins: state.roundWins.slice(),
+    ...position(state),
   }));
   const dispHands = useRef(state.history.length);
   const dispRounds = useRef(state.rounds.length);
@@ -169,19 +197,27 @@ export function UndercutBoard({
       // Show the climactic final points (pre-reset) and the freshly-won pip…
       const finalPoints = state.rounds[state.rounds.length - 1].points;
       at(revealMs, () =>
-        setDisp({ scores: finalPoints.slice(), roundWins: state.roundWins.slice() }),
+        setDisp((d) => ({ ...d, scores: finalPoints.slice(), roundWins: state.roundWins.slice() })),
       );
       // …then, once the winner banner has come and gone, zero out for the next
       // round (unless the match just ended) and release the board.
       at(revealMs + POST_ROUND_MS, () => {
         if (!state.over) {
-          setDisp({ scores: state.scores.slice(), roundWins: state.roundWins.slice() });
+          setDisp({
+          scores: state.scores.slice(),
+          roundWins: state.roundWins.slice(),
+          ...position(state),
+        });
         }
         setAnimatedHands(settled);
       });
     } else {
       at(revealMs, () => {
-        setDisp({ scores: state.scores.slice(), roundWins: state.roundWins.slice() });
+        setDisp({
+          scores: state.scores.slice(),
+          roundWins: state.roundWins.slice(),
+          ...position(state),
+        });
         setAnimatedHands(settled);
       });
     }
@@ -227,7 +263,10 @@ export function UndercutBoard({
     <div className={styles.board}>
       {/* single standings strip — the only place scores live */}
       <div className={styles.standings}>
-        <span className={styles.roundTag}>Round {state.rounds.length + 1}</span>
+        <div className={styles.position}>
+          <span className={styles.roundTag}>Round {disp.round}</span>
+          <span className={styles.turnTag}>Turn {disp.turn}</span>
+        </div>
         <div className={styles.scoreList}>
           {seats.map((seat, i) => (
             <div key={i} className={styles.scoreRow}>
@@ -258,7 +297,7 @@ export function UndercutBoard({
               </span>
               <span className={styles.scoreNum}>
                 {disp.scores[i]}
-                {lockedSeats[i] && !state.over && (
+                {lockedSeats[i] && !state.over && !busy && (
                   <i className={cx("fas fa-lock", styles.lock)}></i>
                 )}
               </span>
@@ -267,13 +306,13 @@ export function UndercutBoard({
         </div>
       </div>
 
-      {/* last hand, played out on a number line (no boxes) */}
-      {lastHand && (
-        <div className={cx(styles.reveal, dimReveal && styles.revealDim)}>
+      {/* one number line: the last turn's result, or this turn's locked number */}
+      {(shownHand || waiting) && (
+        <div className={cx(styles.reveal, picking && styles.revealDim)}>
           <div className={styles.axis}>
             {/* The crown only appears on the number that actually wins — never
                 on a leader who gets undercut, and never on a tie (nobody wins). */}
-            {step && lastHand.winner >= 0 && step.crown === lastHand.winningNumber && (
+            {step && shownHand && shownHand.winner >= 0 && step.crown === shownHand.winningNumber && (
               <div
                 className={styles.crown}
                 style={{ left: `${axisPos(step.crown)}%` }}
@@ -286,7 +325,7 @@ export function UndercutBoard({
                 still while tokens slide between hands */}
             {Array.from({ length: BID_MAX }, (_, i) => {
               const value = i + 1;
-              const used = lastHand.bids.includes(value);
+              const used = tokens.some((t) => t.value === value);
               return (
                 <span
                   key={value}
@@ -300,19 +339,15 @@ export function UndercutBoard({
             {/* one token per seat, placed by its bid — when a new hand lands the
                 same token slides to its new number instead of the whole line
                 fading out and back in */}
-            {seats.map((seat, seatIdx) => {
-              const value = lastHand.bids[seatIdx];
-              if (value == null) return null;
-              const stackIdx = lastHand.bids
-                .slice(0, seatIdx)
-                .filter((b) => b === value).length;
+            {tokens.map(({ seat, i: seatIdx, value }) => {
+              const stackIdx = tokens.filter((t) => t.i < seatIdx && t.value === value).length;
               return (
                 <span
                   key={seatIdx}
                   className={cx(
                     styles.token,
-                    revealDone && lastHand.winner === seatIdx && styles.tokenWinner,
-                    drawHand && value === lastHand.winningNumber && styles.tokenDraw,
+                    shownHand && revealDone && shownHand.winner === seatIdx && styles.tokenWinner,
+                    shownHand && drawHand && value === shownHand.winningNumber && styles.tokenDraw,
                   )}
                   style={{
                     left: `${axisPos(value)}%`,
@@ -326,7 +361,7 @@ export function UndercutBoard({
               );
             })}
           </div>
-          {step && (
+          {step && shownHand && (
             <p
               key={stepIdx}
               className={cx(
@@ -335,17 +370,17 @@ export function UndercutBoard({
                 step.kind === "result" && styles.stepResult,
               )}
             >
-              {step.label}
+              {picking ? `Last turn: ${step.label}` : step.label}
             </p>
           )}
         </div>
       )}
 
-      {/* picking — the pad itself is the prompt; no caption needed. Held back
-          while the last hand is still animating so a fast click can't launch
-          the next hand mid-reveal. */}
+      {/* Held back while the last hand is still animating so a fast click can't
+          launch the next hand mid-reveal. */}
       {!state.over && (
         <div className={styles.padArea}>
+          {picking && !gate && <p className={styles.prompt}>Pick your number</p>}
           {busy ? null : gate ? (
             <button type="button" className={styles.gate} onClick={onGateOpen}>
               <i className="fas fa-eye-slash"></i> {gate}
@@ -356,7 +391,29 @@ export function UndercutBoard({
             ) : (
               <LinePad range={padRange} onBid={onBid} />
             )
-          ) : null}
+          ) : (
+            <div className={styles.waiting} role="status">
+              <div className={styles.waitSeats}>
+                {seats.map((seat, i) =>
+                  i === myBid?.seat ? null : (
+                    <span
+                      key={i}
+                      className={cx(styles.waitToken, !lockedSeats[i] && styles.waitTokenOpen)}
+                      style={{ ["--pc" as string]: PLAYER_COLORS[i] }}
+                      title={seat.name}
+                    >
+                      {lockedSeats[i] ? <i className="fas fa-lock"></i> : "?"}
+                    </span>
+                  ),
+                )}
+              </div>
+              <p className={styles.prompt}>
+                {waitingFor.length > 0
+                  ? `Waiting for ${waitingFor.join(" & ")}`
+                  : "Everyone's locked in"}
+              </p>
+            </div>
+          )}
         </div>
       )}
 
