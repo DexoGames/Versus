@@ -1,10 +1,10 @@
-/* the board sizes to the smaller of column width, 560px, or 60vh so board +
-   badge rows never run off-screen (and the game-over overlay covers it all) */
+/* The board is as big as the arena allows, less the two badge rows (40px each)
+   and their gaps, so the whole match always fits on screen. */
 .wrap {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    width: min(100%, 560px, 60vh);
+    width: min(100cqw, 720px, 100cqh - 96px);
     margin: 0 auto;
 }
 

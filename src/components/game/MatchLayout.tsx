@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { cx } from "../../lib/cx";
 import styles from "./MatchLayout.module.css";
 
 interface MatchLayoutProps {
@@ -10,11 +11,13 @@ interface MatchLayoutProps {
   /** Overlay (game-over card) rendered above the board. */
   overlay?: ReactNode;
   footer?: ReactNode;
+  /** Fill the height GamePageFrame's `fit` leaves; the arena is a size container. */
+  fit?: boolean;
 }
 
-export function MatchLayout({ players, status, children, overlay, footer }: MatchLayoutProps) {
+export function MatchLayout({ players, status, children, overlay, footer, fit }: MatchLayoutProps) {
   return (
-    <div className={styles.match}>
+    <div className={cx(styles.match, fit && styles.fit)}>
       {players && <div className={styles.players}>{players}</div>}
       {status && <p className={styles.status}>{status}</p>}
       <div className={styles.arena}>

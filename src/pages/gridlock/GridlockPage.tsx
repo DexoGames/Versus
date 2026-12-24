@@ -119,7 +119,7 @@ export function GridlockPage() {
   );
 
   return (
-    <GamePageFrame game={GAME} inMatch={Boolean(setup)} onExitMatch={exitMatch}>
+    <GamePageFrame game={GAME} inMatch={Boolean(setup)} onExitMatch={exitMatch} fit>
       {!setup ? (
         <LobbyShell
           game={GAME}
@@ -224,6 +224,7 @@ function GridlockMatch({
 
   return (
     <MatchLayout
+      fit
       status={setup.online ? (connectionStatus(room) ?? status) : status}
       overlay={
         winResult.over ? (
