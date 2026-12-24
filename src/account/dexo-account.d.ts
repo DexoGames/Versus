@@ -13,6 +13,9 @@ export function mountAccount(
   options?: { why?: string; extra?: (box: HTMLElement) => void },
 ): () => void;
 
+/** Opens the account panel, which offers to sign in when signed out. */
+export function openPanel(): void;
+
 export interface Friend {
   id: string;
   username: string;
