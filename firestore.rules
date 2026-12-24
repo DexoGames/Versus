@@ -35,26 +35,35 @@ service cloud.firestore {
           && after.seatTarget == before.seatTarget;
       }
 
+      // The creator must be the host and hold seat 0.
+      function isNewRoom() {
+        let after = request.resource.data;
+        return after.hostUid == request.auth.uid
+          && after.seats[0].uid == request.auth.uid
+          && after.seatUids[0] == request.auth.uid
+          && after.status == 'waiting'
+          && after.game in ['gridlock', 'spellout', 'undercut']
+          && after.seatTarget >= 2
+          && after.seatTarget <= 4
+          && after.seats.size() <= after.seatTarget;
+      }
+      // Same 24 hours as ROOM_TTL_MS in src/online/roomTypes.ts.
+      function isExpired() {
+        return request.time.toMillis() - resource.data.createdAt > 86400000;
+      }
+
       // Fetch a room by code only; never list/enumerate rooms.
       allow get: if signedIn();
       allow list: if false;
 
-      // Creating a room: creator must be the host and hold seat 0.
-      allow create: if signedIn()
-        && request.resource.data.hostUid == request.auth.uid
-        && request.resource.data.seats[0].uid == request.auth.uid
-        && request.resource.data.seatUids[0] == request.auth.uid
-        && request.resource.data.status == 'waiting'
-        && request.resource.data.game in ['gridlock', 'spellout', 'undercut']
-        && request.resource.data.seatTarget >= 2
-        && request.resource.data.seatTarget <= 4
-        && request.resource.data.seats.size() <= request.resource.data.seatTarget;
+      allow create: if signedIn() && isNewRoom();
 
       // Seated players (and the host, who also runs CPU seats) may play;
-      // anyone signed in may take a free seat while the room is waiting.
+      // anyone signed in may take a free seat while the room is waiting, or
+      // reuse an expired room's code for a new one.
       allow update: if signedIn()
-        && (isSeated() || isHost() || isJoining())
-        && immutableUnchanged();
+        && (((isSeated() || isHost() || isJoining()) && immutableUnchanged())
+          || (isExpired() && isNewRoom()));
 
       allow delete: if signedIn() && isHost();
     }

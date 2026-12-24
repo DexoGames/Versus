@@ -58,6 +58,7 @@ editing them with `npx firebase-tools deploy --only firestore`.
 
 - Rooms live at `rooms/{CODE}` and the code rides in the URL
   (`/gridlock?room=CODE`): it's the share link, and a refresh re-seats you.
+  Codes are 3 characters (29,791 of them) and can be reused after 24 hours.
 - Sign-in is anonymous and per browser tab, so two tabs are two players.
 - Reads use a realtime listener backed by a light poll; writes are REST
   transactions that retry until they land, so a dropped connection or a reload

@@ -6,6 +6,7 @@ import { InviteFriends } from "../../account/InviteFriends";
 import { lobby, takeInvitee } from "../../account/party";
 import { identityOf, useAccount } from "../../account/useAccount";
 import { getDisplayName, setDisplayName } from "../../online/firebase";
+import { ROOM_CODE_LENGTH } from "../../online/roomTypes";
 import type { RoomHandle } from "../../online/useRoom";
 import { Button } from "../Button/Button";
 import { DifficultyPicker } from "./DifficultyPicker";
@@ -204,7 +205,7 @@ export function LobbyShell({
                 />
                 <Button
                   variant="secondary"
-                  disabled={room.busy || joinCode.trim().length < 4}
+                  disabled={room.busy || joinCode.trim().length < ROOM_CODE_LENGTH}
                   onClick={() => quietly(onJoinRoom(joinCode))}
                 >
                   Join

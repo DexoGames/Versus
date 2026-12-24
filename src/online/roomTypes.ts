@@ -55,13 +55,19 @@ export function matchSeats(doc: RoomDoc, mySeat: number): SeatConfig[] {
   });
 }
 
-/** How long a room lives before Firestore's TTL policy may delete it. */
+/** How long a room lives before its code can be reused (also in firestore.rules). */
 export const ROOM_TTL_MS = 24 * 60 * 60 * 1000;
+
+export function isExpired(room: RoomDoc): boolean {
+  return Date.now() - room.createdAt > ROOM_TTL_MS;
+}
+
+export const ROOM_CODE_LENGTH = 3;
 
 /** Human-friendly room codes: no 0/O or 1/I lookalikes. */
 const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 
-export function generateRoomCode(length = 5): string {
+export function generateRoomCode(length = ROOM_CODE_LENGTH): string {
   let code = "";
   for (let i = 0; i < length; i++) {
     code += CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)];

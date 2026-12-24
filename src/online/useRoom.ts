@@ -4,6 +4,7 @@ import type { Json } from "../games/types";
 import { ensureAuth, getRealtime, getRest, onlineConfigured } from "./firebase";
 import {
   generateRoomCode,
+  isExpired,
   isStale,
   normalizeRoomCode,
   ROOM_TTL_MS,
@@ -310,12 +311,17 @@ export function useRoom(): RoomHandle {
               if (existing.exists()) {
                 // Ours already if a retry follows a lost response.
                 const found = existing.data() as RoomDoc;
-                return found.hostUid === uid && found.createdAt === now;
+                if (found.hostUid === uid && found.createdAt === now) return true;
+                if (!isExpired(found)) return false;
               }
               tx.set(ref, docData);
               return true;
             });
-          }, fewTries);
+          }, fewTries).catch((e) => {
+            // An expired room we may not replace: try another code.
+            if ((e as { code?: unknown } | null)?.code === "permission-denied") return false;
+            throw e;
+          });
           if (claimed) roomCode = candidate;
         }
         if (!roomCode) throw new Error("Couldn't find a free room code — try again");
@@ -344,6 +350,7 @@ export function useRoom(): RoomHandle {
           () =>
             transact(roomCode, (data) => {
               if (data.seatUids.includes(uid)) return null; // rejoin
+              if (isExpired(data)) throw new Error(`Room ${roomCode} not found`);
               if (data.status !== "waiting") throw new Error("Game already started");
               if (data.seats.length >= data.seatTarget) throw new Error("Room is full");
               const fields = {
