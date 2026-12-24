@@ -1,6 +1,8 @@
+import { useEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Invites } from "./account/Invites";
 import { currentVisit } from "./account/party";
+import { titleFor } from "./data/pages";
 import { HubPage } from "./pages/hub/HubPage";
 import { GridlockPage } from "./pages/gridlock/GridlockPage";
 import { SpelloutPage } from "./pages/spellout/SpelloutPage";
@@ -17,6 +19,9 @@ function themeFor(pathname: string): string {
 
 export function App() {
   const location = useLocation();
+  useEffect(() => {
+    document.title = titleFor(location.pathname);
+  }, [location.pathname]);
   return (
     <div id="pageWrapper" className={`page-wrapper ${themeFor(location.pathname)}`}>
       <Routes key={currentVisit()}>
