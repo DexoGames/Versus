@@ -1,0 +1,545 @@
+.main {
+    padding-top: 56px;
+    background: var(--black);
+    min-height: 100vh;
+}
+
+.section {
+    padding-bottom: 72px;
+    font-family: var(--font-mono);
+}
+
+.guest {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin-top: 16px;
+    font-size: 0.8rem;
+    color: var(--bone-dim);
+}
+
+.signIn button {
+    min-height: 44px;
+    font-weight: 700;
+    color: var(--accent);
+}
+
+.signIn button:hover {
+    color: var(--bone);
+}
+
+.loading,
+.failed {
+    padding: 40px 0;
+    font-size: 0.85rem;
+    color: var(--bone-dim);
+}
+
+.failed {
+    display: grid;
+    justify-items: start;
+    gap: 16px;
+}
+
+/* ---- headline figures ---- */
+
+.headline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px 56px;
+    margin-top: 36px;
+}
+
+.figure {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.figureValue {
+    font-family: var(--font-display);
+    font-size: 2.6rem;
+    line-height: 1;
+}
+
+.figureValue i {
+    margin-left: 10px;
+    font-size: 1.5rem;
+    color: var(--accent);
+}
+
+.figureLabel,
+.highlightLabel {
+    font-size: 0.72rem;
+    color: var(--bone-dim);
+}
+
+.form {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 2.6rem;
+}
+
+/* Solid won, dashed lost: the same language as the player tiles. */
+.form > span {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+}
+
+.win {
+    background: var(--bone);
+    color: var(--black);
+}
+
+.loss {
+    border: 1.5px dashed var(--bone-dim);
+    color: var(--bone-dim);
+}
+
+.draw {
+    background: rgba(236, 230, 219, 0.2);
+    color: var(--bone);
+}
+
+/* ---- blocks ---- */
+
+.block {
+    margin-top: 44px;
+}
+
+.blockTitle {
+    margin-bottom: 14px;
+    font-weight: 700;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+}
+
+/* ---- CPUs ---- */
+
+.cpus {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+}
+
+.cpu {
+    padding: 16px 16px 8px;
+    background: var(--black-soft);
+    border: 2px solid var(--line-on-black);
+    border-top: 4px solid var(--tier);
+}
+
+.cpuHead {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.cpuHead h4 {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 400;
+    line-height: 1.2;
+}
+
+.cpuHead div > span {
+    font-size: 0.72rem;
+    color: var(--bone-dim);
+}
+
+.robot,
+.tile {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border: 1.5px dashed currentColor;
+}
+
+.robot {
+    width: 42px;
+    height: 42px;
+    font-size: 1.1rem;
+    color: var(--tier);
+}
+
+.tile {
+    width: 26px;
+    height: 26px;
+    font-size: 0.72rem;
+    color: color-mix(in srgb, var(--game) 60%, var(--bone-dim));
+}
+
+.robot.beaten,
+.tile.beaten {
+    border: 0;
+    color: var(--black);
+}
+
+.robot.beaten {
+    background: var(--tier);
+}
+
+.tile.beaten {
+    background: var(--game);
+}
+
+.cpuGame {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    border-top: 1px solid var(--line-on-black);
+    font-size: 0.8rem;
+    color: var(--bone);
+    text-decoration: none;
+}
+
+.cpuTitle {
+    flex: 1;
+}
+
+.cpuGame b {
+    font-variant-numeric: tabular-nums;
+}
+
+.play {
+    font-size: 0.65rem;
+    color: var(--bone-dim);
+}
+
+.cpuGame:hover .cpuTitle,
+.cpuGame:hover .play {
+    color: var(--game);
+}
+
+/* ---- games ---- */
+
+.games {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 44px;
+}
+
+.game {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    min-width: 0;
+    padding: 20px;
+    border: 2px solid var(--line-on-black);
+    border-top: 4px solid var(--game);
+}
+
+.game h3 {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 400;
+    text-transform: uppercase;
+}
+
+.game h3 i {
+    margin-right: 6px;
+    font-size: 1rem;
+    color: var(--game);
+}
+
+.bar {
+    display: flex;
+    gap: 2px;
+    height: 8px;
+}
+
+.bar > span {
+    flex-basis: 0;
+    min-width: 3px;
+}
+
+.winPart {
+    background: var(--game);
+}
+
+.drawPart {
+    background: var(--bone-dim);
+}
+
+.lossPart {
+    background: rgba(236, 230, 219, 0.14);
+}
+
+.count {
+    margin-top: 8px;
+    font-size: 0.78rem;
+}
+
+.firstGame {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--game);
+    text-decoration: none;
+}
+
+.firstGame:hover {
+    color: var(--bone);
+}
+
+.highlight {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.big {
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+    line-height: 1;
+}
+
+.big small {
+    font-size: 1rem;
+    color: var(--bone-dim);
+}
+
+.pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.opening {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-weight: 700;
+}
+
+.sketch {
+    width: 84px;
+    height: 84px;
+    fill: var(--bone-dim);
+}
+
+.sketch polyline {
+    fill: none;
+    stroke: var(--game);
+    stroke-width: 0.32;
+    stroke-linecap: square;
+}
+
+.sketch polyline[data-closed] {
+    fill: color-mix(in srgb, var(--game) 30%, transparent);
+}
+
+.word {
+    display: flex;
+    gap: 3px;
+}
+
+.word > span {
+    display: grid;
+    place-items: center;
+    flex: 0 1 32px;
+    min-width: 0;
+    aspect-ratio: 4 / 5;
+    border: 2px solid var(--line-on-black);
+    border-bottom-color: var(--game);
+    font-family: var(--font-display);
+    font-size: clamp(0.6rem, 1.2vw, 1rem);
+    text-transform: uppercase;
+}
+
+.picks {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 4px;
+}
+
+.picks > span {
+    display: grid;
+    grid-template-rows: 72px auto;
+    align-items: end;
+    gap: 6px;
+}
+
+.pickBar {
+    display: block;
+    min-height: 2px;
+    background: color-mix(in srgb, var(--game) 55%, var(--black));
+}
+
+.pickNumber {
+    font-size: 0.72rem;
+    text-align: center;
+    color: var(--bone-dim);
+}
+
+.topPick .pickBar,
+.picks > span:hover .pickBar {
+    background: var(--game);
+}
+
+.topPick .pickNumber {
+    font-weight: 700;
+    color: var(--bone);
+}
+
+/* ---- friends and calendar, side by side where they fit ---- */
+
+.lower {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+    column-gap: 56px;
+}
+
+.rivals {
+    list-style: none;
+    max-width: 720px;
+}
+
+.rival {
+    --game: var(--accent);
+    display: grid;
+    grid-template-columns: 36px minmax(0, 170px) 28px 1fr 28px;
+    align-items: center;
+    gap: 14px;
+    min-height: 56px;
+    font-size: 0.85rem;
+}
+
+.rival img {
+    width: 36px;
+    height: 36px;
+}
+
+.rivalName {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.rival b {
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-align: center;
+    color: var(--bone-dim);
+}
+
+.rival b.ahead {
+    color: var(--bone);
+}
+
+.tug .lossPart {
+    background: rgba(236, 230, 219, 0.45);
+}
+
+.tug .drawPart {
+    background: rgba(236, 230, 219, 0.14);
+}
+
+/* ---- calendar ---- */
+
+.calendar {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(7, auto);
+    grid-auto-columns: 1fr;
+    gap: 3px;
+    max-width: 720px;
+}
+
+.calendar > span {
+    aspect-ratio: 1;
+    background: var(--black-soft);
+}
+
+.calendar > span:hover {
+    outline: 2px solid var(--bone);
+}
+
+.calendar > [data-level="1"] {
+    background: color-mix(in srgb, var(--accent) 35%, var(--black));
+}
+
+.calendar > [data-level="2"] {
+    background: color-mix(in srgb, var(--accent) 58%, var(--black));
+}
+
+.calendar > [data-level="3"] {
+    background: color-mix(in srgb, var(--accent) 80%, var(--black));
+}
+
+.calendar > [data-level="4"] {
+    background: var(--accent);
+}
+
+.calendar > [data-level="future"] {
+    visibility: hidden;
+}
+
+@media (max-width: 1000px) {
+    .cpus {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .games {
+        grid-template-columns: 1fr;
+    }
+
+    .word > span {
+        font-size: 0.85rem;
+    }
+}
+
+@media (max-width: 520px) {
+    .headline {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+    }
+
+    .headline > :last-child:nth-child(5) {
+        grid-column: 1 / -1;
+    }
+
+    .cpus {
+        gap: 8px;
+    }
+
+    .cpu {
+        padding: 12px 10px 4px;
+    }
+
+    .robot {
+        width: 34px;
+        height: 34px;
+        font-size: 0.9rem;
+    }
+
+    .cpuGame {
+        gap: 8px;
+        font-size: 0.72rem;
+    }
+
+    .rival {
+        grid-template-columns: 36px minmax(0, 1fr) 20px 90px 20px;
+        gap: 10px;
+    }
+
+    .calendar {
+        gap: 2px;
+    }
+}

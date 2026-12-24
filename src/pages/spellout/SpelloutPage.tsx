@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { GAMES_DATA } from "../../data/games";
 import { chooseSpelloutLetter } from "../../games/spellout/ai";
 import { Dictionary, loadDictionary } from "../../games/spellout/dictionary";
 import { createInitialSpellout, createSpelloutEngine } from "../../games/spellout/engine";
 import type { SpelloutMove, SpelloutState } from "../../games/spellout/types";
 import { difficultyInfo, type Difficulty, type SeatConfig } from "../../games/types";
+import { spelloutDetails } from "../../account/details";
 import { useMatch } from "../../hooks/useMatch";
 import { matchSeats } from "../../online/roomTypes";
 import { useOnlineSync } from "../../online/useOnlineSync";
@@ -32,7 +34,7 @@ export function SpelloutPage() {
   const [dict, setDict] = useState<Dictionary | null>(null);
   const [dictError, setDictError] = useState<string | null>(null);
   const [mode, setMode] = useState<LobbyMode>(roomParam ? "online" : "cpu");
-  const [difficulty, setDifficulty] = useState<Difficulty>(2);
+  const [difficulty, setDifficulty] = useState<Difficulty>(useLocation().state?.difficulty ?? 2);
   const [playerCount, setPlayerCount] = useState(2);
   const [setup, setSetup] = useState<MatchSetup | null>(null);
   const [matchKey, setMatchKey] = useState(0);
@@ -227,6 +229,7 @@ function SpelloutMatch({
         winResult.over ? (
           <GameOverCard
             game="spellout"
+            details={(me) => spelloutDetails(state, me)}
             online={setup.online ? { code: room.code, createdAt: room.room?.createdAt } : undefined}
             winners={winResult.winners}
             seats={setup.seats}

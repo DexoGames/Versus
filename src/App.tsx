@@ -4,6 +4,7 @@ import { currentVisit } from "./account/party";
 import { HubPage } from "./pages/hub/HubPage";
 import { GridlockPage } from "./pages/gridlock/GridlockPage";
 import { SpelloutPage } from "./pages/spellout/SpelloutPage";
+import { StatsPage } from "./pages/stats/StatsPage";
 import { UndercutPage } from "./pages/undercut/UndercutPage";
 
 /** Route → accent theme class (each game recolours the shared chrome). */
@@ -23,6 +24,7 @@ export function App() {
         <Route path="/gridlock" element={<GridlockPage />} />
         <Route path="/spellout" element={<SpelloutPage />} />
         <Route path="/undercut" element={<UndercutPage />} />
+        <Route path="/stats" element={<StatsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <Invites />

@@ -32,6 +32,14 @@ export function Navbar() {
       </ul>
 
       <div className={styles.end}>
+        <Link
+          to="/stats"
+          className={cx(styles.stats, location.pathname === "/stats" && styles.statsActive)}
+          aria-label="Stats"
+          title="Stats"
+        >
+          <i className="fas fa-chart-simple"></i>
+        </Link>
         <FriendsButton className={styles.account} />
         <AccountButton className={styles.account} />
         <a

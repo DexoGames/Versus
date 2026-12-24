@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { GAMES_DATA } from "../../data/games";
 import { chooseUndercutBid } from "../../games/undercut/ai";
 import { bidRange, createInitial, undercutEngine } from "../../games/undercut/engine";
 import type { UndercutState } from "../../games/undercut/types";
 import { difficultyInfo, type Difficulty, type Json, type SeatConfig } from "../../games/types";
+import { undercutDetails } from "../../account/details";
 import { useMatch } from "../../hooks/useMatch";
 import { hashBid, matchSeats, randomSalt } from "../../online/roomTypes";
 import { connectionStatus, useRoom, type RoomHandle } from "../../online/useRoom";
@@ -29,7 +31,7 @@ export function UndercutPage() {
   const roomParam = useRoomLink(room);
 
   const [mode, setMode] = useState<LobbyMode>(roomParam ? "online" : "cpu");
-  const [difficulty, setDifficulty] = useState<Difficulty>(2);
+  const [difficulty, setDifficulty] = useState<Difficulty>(useLocation().state?.difficulty ?? 2);
   const [playerCount, setPlayerCount] = useState(2);
   const [matchTarget, setMatchTarget] = useState(3);
   const [cpuSeats, setCpuSeats] = useState(1);
@@ -220,6 +222,7 @@ function UndercutLocalMatch({
         matchOver ? (
           <GameOverCard
             game="undercut"
+            details={(me) => undercutDetails(state, me)}
             winners={winResult.winners}
             seats={setup.seats}
             detail={`First to ${setup.matchTarget} round win${setup.matchTarget > 1 ? "s" : ""}`}
@@ -400,6 +403,7 @@ function UndercutOnlineMatch({
         matchOver ? (
           <GameOverCard
             game="undercut"
+            details={(me) => undercutDetails(state, me)}
             online={{ code: room.code, createdAt: doc?.createdAt }}
             winners={winResult.winners}
             seats={setup.seats}

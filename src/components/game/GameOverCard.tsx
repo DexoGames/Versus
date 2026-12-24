@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import type { Details } from "../../account/details";
 import { recordResult } from "../../account/results";
 import type { GameId } from "../../online/roomTypes";
 import { Button } from "../Button/Button";
@@ -10,6 +11,8 @@ interface GameOverCardProps {
   game: GameId;
   /** The room for online games, so a reload can't count the same game twice. */
   online?: { code: string | null; createdAt?: number };
+  /** What to remember about the game, from the given seat. */
+  details: (me: number) => Details;
   winners: number[];
   seats: SeatConfig[];
   /** Extra flavour line, e.g. Spellout's "BRINE would've worked". */
@@ -22,6 +25,7 @@ interface GameOverCardProps {
 export function GameOverCard({
   game,
   online,
+  details,
   winners,
   seats,
   detail,
@@ -32,7 +36,7 @@ export function GameOverCard({
   useEffect(() => {
     if (recorded.current) return;
     recorded.current = true;
-    recordResult({ game, winners, seats, online });
+    recordResult({ game, winners, seats, online, details });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

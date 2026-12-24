@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { GAMES_DATA } from "../../data/games";
 import { chooseGridlockMove } from "../../games/gridlock/ai";
 import { createInitialGridlock, gridlockEngine } from "../../games/gridlock/engine";
 import type { GridlockState, Point } from "../../games/gridlock/types";
 import { difficultyInfo, type Difficulty, type Json, type SeatConfig } from "../../games/types";
+import { gridlockDetails } from "../../account/details";
 import { useMatch } from "../../hooks/useMatch";
 import { matchSeats } from "../../online/roomTypes";
 import { useOnlineSync } from "../../online/useOnlineSync";
@@ -15,7 +17,7 @@ import { MatchLayout } from "../../components/game/MatchLayout";
 import { OptionRow } from "../../components/game/OptionRow";
 import { GamePageFrame } from "../GamePageFrame";
 import { GridlockBoard } from "./GridlockBoard";
-import { OpeningBanner } from "./OpeningBanner";
+import { OpeningBanner, useOpening } from "./OpeningBanner";
 
 const GAME = GAMES_DATA.find((g) => g.id === "gridlock")!;
 
@@ -36,7 +38,7 @@ export function GridlockPage() {
   const roomParam = useRoomLink(room);
 
   const [mode, setMode] = useState<LobbyMode>(roomParam ? "online" : "cpu");
-  const [difficulty, setDifficulty] = useState<Difficulty>(2);
+  const [difficulty, setDifficulty] = useState<Difficulty>(useLocation().state?.difficulty ?? 2);
   const [gridSize, setGridSize] = useState(6);
   const [playerCount, setPlayerCount] = useState(2);
   const [setup, setSetup] = useState<MatchSetup | null>(null);
@@ -201,6 +203,7 @@ function GridlockMatch({
 
   const { state, winResult, currentPlayer, thinking } = match;
   const activeSeat = setup.seats[currentPlayer];
+  const opening = useOpening(state);
 
   const legalMoves = useMemo(() => {
     if (winResult.over || thinking) return [];
@@ -216,7 +219,7 @@ function GridlockMatch({
     : thinking
       ? `${activeSeat.name} is thinking…`
       : activeSeat.kind === "human"
-        ? <OpeningBanner state={state} seats={setup.seats} />
+        ? <OpeningBanner opening={opening} seats={setup.seats} />
         : `Waiting for ${activeSeat.name}…`;
 
   return (
@@ -226,6 +229,7 @@ function GridlockMatch({
         winResult.over ? (
           <GameOverCard
             game="gridlock"
+            details={(me) => gridlockDetails(state, me, opening)}
             online={setup.online ? { code: room.code, createdAt: room.room?.createdAt } : undefined}
             winners={winResult.winners}
             seats={setup.seats}

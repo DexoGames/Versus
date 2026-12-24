@@ -42,6 +42,8 @@ const ARCHETYPES: Record<ArchetypeKey, Archetype> = {
   ell: { name: "The Ell", blurb: "carves out an L-shaped enclosure" },
 };
 
+export const openingName = (key: ArchetypeKey) => ARCHETYPES[key].name;
+
 const AGGRESSIVE: ReadonlySet<ArchetypeKey> = new Set(["slough", "wing", "staircase", "pincer"]);
 
 export interface PlayerOpening {

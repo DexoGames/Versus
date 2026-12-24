@@ -71,6 +71,22 @@
     min-width: 0;
 }
 
+.stats {
+    display: flex;
+    align-items: center;
+    min-height: 38px;
+    padding: 0 10px;
+    font-size: 1.05rem;
+    color: var(--bone);
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+
+.stats:hover,
+.statsActive {
+    color: var(--accent);
+}
+
 .account button {
     min-height: 38px;
     padding: 0 10px;
@@ -123,6 +139,7 @@
         display: none;
     }
 
+    .stats,
     .account button {
         padding: 0 6px;
     }
@@ -139,6 +156,21 @@
 }
 
 @media (max-width: 420px) {
+    /* Too tight for equal tracks: share out what's left instead. */
+    .navbar {
+        grid-template-columns: auto auto auto;
+        justify-content: space-between;
+        gap: 4px;
+    }
+
+    .links {
+        gap: 0;
+    }
+
+    .end {
+        gap: 0;
+    }
+
     .gameLink {
         padding: 5px 4px;
         font-size: 0.55rem;
