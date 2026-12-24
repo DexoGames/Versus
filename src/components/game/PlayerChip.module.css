@@ -38,6 +38,11 @@
     background: var(--chip-color);
 }
 
+.mark {
+    display: flex;
+    color: var(--chip-color);
+}
+
 .name {
     font-size: 0.78rem;
     font-weight: 700;

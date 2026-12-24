@@ -46,17 +46,24 @@
 
 .scoreRow {
     display: grid;
-    grid-template-columns: 110px auto 1fr 48px;
+    grid-template-columns: 150px auto 1fr 48px;
     align-items: center;
     gap: 14px;
 }
 
 .scoreName {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     font-family: var(--font-mono);
     font-weight: 700;
     font-size: 0.74rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
+    min-width: 0;
+}
+
+.scoreName > span:last-child {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -491,7 +498,7 @@
 
 @media (max-width: 560px) {
     .scoreRow {
-        grid-template-columns: 84px auto 1fr 42px;
+        grid-template-columns: 112px auto 1fr 42px;
         gap: 10px;
     }
 

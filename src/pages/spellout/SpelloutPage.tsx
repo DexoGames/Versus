@@ -6,6 +6,7 @@ import { createInitialSpellout, createSpelloutEngine } from "../../games/spellou
 import type { SpelloutMove, SpelloutState } from "../../games/spellout/types";
 import { difficultyInfo, type Difficulty, type SeatConfig } from "../../games/types";
 import { useMatch } from "../../hooks/useMatch";
+import { matchSeats } from "../../online/roomTypes";
 import { useOnlineSync } from "../../online/useOnlineSync";
 import { connectionStatus, useRoom } from "../../online/useRoom";
 import { useRoomLink } from "../../online/useRoomLink";
@@ -46,10 +47,7 @@ export function SpelloutPage() {
   useEffect(() => {
     if (!room.room || room.room.status !== "active" || setup?.online) return;
     setSetup({
-      seats: room.room.seats.map((seat, i) => ({
-        kind: i === room.mySeat ? "human" : "remote",
-        name: i === room.mySeat ? "You" : seat.name,
-      })),
+      seats: matchSeats(room.room, room.mySeat),
       online: true,
     });
     setMatchKey((k) => k + 1);
@@ -116,19 +114,16 @@ export function SpelloutPage() {
           onStart={startLocal}
           room={room}
           pendingJoinCode={roomParam ?? undefined}
-          onCreateRoom={async (name) => {
+          onCreateRoom={async () => {
             const engine = createSpelloutEngine(dict);
             await room.createRoom(
               "spellout",
               { playerCount },
               playerCount,
-              name,
               engine.serialize(createInitialSpellout(playerCount)),
             );
           }}
-          onJoinRoom={async (code, name) => {
-            await room.joinRoom(code, name);
-          }}
+          onJoinRoom={room.joinRoom}
           onStartOnline={async () => {
             await room.startGame();
           }}

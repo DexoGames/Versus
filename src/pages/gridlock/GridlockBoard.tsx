@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { PLAYER_COLORS, type SeatConfig } from "../../games/types";
 import { regionValues } from "../../games/gridlock/sim";
 import type { GridlockState, Point } from "../../games/gridlock/types";
+import { PlayerMark } from "../../components/game/PlayerMark";
 import { cx } from "../../lib/cx";
 import styles from "./GridlockBoard.module.css";
 
@@ -64,7 +65,10 @@ export function GridlockBoard({
         className={cx(styles.badge, active && styles.badgeActive, won && styles.badgeWon)}
         style={{ ["--pc" as string]: color }}
       >
-        <span className={styles.badgeName}>{seats[player]?.name ?? `P${player + 1}`}</span>
+        <span className={styles.badgePlayer}>
+          {seats[player]?.online && <PlayerMark {...seats[player].online} />}
+          <span className={styles.badgeName}>{seats[player]?.name ?? `P${player + 1}`}</span>
+        </span>
         <span className={styles.badgeScore}>{state.scores[player]}</span>
       </div>
     );

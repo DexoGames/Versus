@@ -1,5 +1,4 @@
 import type { NavigateFunction } from "react-router-dom";
-import { getDisplayName, setDisplayName } from "../online/firebase";
 import type { GameId } from "../online/roomTypes";
 import type { Friend, Invite } from "./dexo-account.js";
 import { loadAccount } from "./useAccount";
@@ -19,8 +18,7 @@ let visit = 0;
 /** Keys the pages, so going to a game from here always starts it afresh. */
 export const currentVisit = () => visit;
 
-function goTo(navigate: NavigateFunction, to: string, username?: string | null) {
-  if (username && !getDisplayName()) setDisplayName(username);
+function goTo(navigate: NavigateFunction, to: string) {
   lobby.leave?.();
   visit++;
   navigate(to);
@@ -29,10 +27,10 @@ function goTo(navigate: NavigateFunction, to: string, username?: string | null) 
 let invitee: { game: GameId; friend: string } | null = null;
 
 /** Invites a friend to the room we're waiting in, or opens a new one for them. */
-export function playWith(navigate: NavigateFunction, friend: Friend, game: GameId, username?: string | null) {
+export function playWith(navigate: NavigateFunction, friend: Friend, game: GameId) {
   if (lobby.invite?.game === game) return lobby.invite.send(friend.id);
   invitee = { game, friend: friend.id };
-  goTo(navigate, `/${game}`, username);
+  goTo(navigate, `/${game}`);
 }
 
 /** The friend a new room was opened for, handed over once. */
@@ -47,7 +45,7 @@ export async function dismiss(invite: Invite) {
   await rpc("clear_invites", { friend: invite.from });
 }
 
-export function accept(navigate: NavigateFunction, invite: Invite, username?: string | null) {
+export function accept(navigate: NavigateFunction, invite: Invite) {
   void dismiss(invite).catch(() => {}); // it runs out by itself
-  goTo(navigate, `/${invite.game}?room=${invite.code}`, username);
+  goTo(navigate, `/${invite.game}?room=${invite.code}`);
 }

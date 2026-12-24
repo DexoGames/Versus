@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { whoAmI, type Identity } from "../account/useAccount";
 import type { Json } from "../games/types";
 import { ensureAuth, getRealtime, getRest, onlineConfigured } from "./firebase";
 import {
@@ -41,11 +42,12 @@ export interface RoomHandle {
     game: GameId,
     config: Json,
     seatTarget: number,
-    hostName: string,
     initialState: Json,
     cpuSeats?: number,
   ) => Promise<string>;
-  joinRoom: (code: string, name: string) => Promise<void>;
+  joinRoom: (code: string) => Promise<void>;
+  /** Rename my seat, for signing in or out while the room is waiting. */
+  setIdentity: (me: Identity) => Promise<void>;
   startGame: () => Promise<void>;
   /** Push a validated move + resulting state. */
   sendMove: (state: Json, move: Json, mover: number) => Promise<void>;
@@ -264,14 +266,14 @@ export function useRoom(): RoomHandle {
   }, [code, accept, drop]);
 
   const createRoom = useCallback<RoomHandle["createRoom"]>(
-    async (game, config, seatTarget, hostName, initialState, cpuSeats = 0) => {
+    async (game, config, seatTarget, initialState, cpuSeats = 0) => {
       setBusy(true);
       setError(null);
       try {
-        const uid = await withRetry(ensureAuth, fewTries);
+        const [uid, me] = await Promise.all([withRetry(ensureAuth, fewTries), whoAmI()]);
         uidRef.current = uid;
         setMyUid(uid);
-        const seats: RoomSeat[] = [{ uid, name: hostName || "Host", kind: "human" }];
+        const seats: RoomSeat[] = [{ uid, ...me, kind: "human" }];
         for (let i = 0; i < cpuSeats; i++) {
           seats.push({ uid: "cpu", name: `CPU ${i + 1}`, kind: "cpu" });
         }
@@ -330,12 +332,12 @@ export function useRoom(): RoomHandle {
   );
 
   const joinRoom = useCallback<RoomHandle["joinRoom"]>(
-    async (rawCode, name) => {
+    async (rawCode) => {
       setBusy(true);
       setError(null);
       try {
         const roomCode = normalizeRoomCode(rawCode);
-        const uid = await withRetry(ensureAuth, fewTries);
+        const [uid, me] = await Promise.all([withRetry(ensureAuth, fewTries), whoAmI()]);
         uidRef.current = uid;
         setMyUid(uid);
         const joined = await withRetry(
@@ -345,7 +347,7 @@ export function useRoom(): RoomHandle {
               if (data.status !== "waiting") throw new Error("Game already started");
               if (data.seats.length >= data.seatTarget) throw new Error("Room is full");
               const fields = {
-                seats: [...data.seats, { uid, name: name || "Guest", kind: "human" as const }],
+                seats: [...data.seats, { uid, ...me, kind: "human" as const }],
                 seatUids: [...data.seatUids, uid],
               };
               return { fields, next: { ...data, ...fields } };
@@ -397,6 +399,18 @@ export function useRoom(): RoomHandle {
       return result;
     },
     [accept],
+  );
+
+  const setIdentity = useCallback<RoomHandle["setIdentity"]>(
+    ({ name, account }) =>
+      send((doc) => {
+        const mine = doc.seats.find((s) => s.uid === uidRef.current);
+        if (doc.status !== "waiting" || !mine) return null;
+        if (mine.name === name && Boolean(mine.account) === account) return null;
+        const seats = doc.seats.map((s) => (s === mine ? { ...s, name, account } : s));
+        return { fields: { seats }, next: { ...doc, seats } };
+      }, fewTries),
+    [send],
   );
 
   const startGame = useCallback(async () => {
@@ -509,6 +523,7 @@ export function useRoom(): RoomHandle {
     busy,
     createRoom,
     joinRoom,
+    setIdentity,
     startGame,
     sendMove,
     sentCount,

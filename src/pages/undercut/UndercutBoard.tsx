@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { PLAYER_COLORS, type SeatConfig } from "../../games/types";
 import { BID_MAX } from "../../games/undercut/engine";
 import type { RoundRecord, UndercutState } from "../../games/undercut/types";
+import { CpuMark, PlayerMark } from "../../components/game/PlayerMark";
 import { cx } from "../../lib/cx";
 import { conjugate } from "../../lib/grammar";
 import styles from "./UndercutBoard.module.css";
@@ -271,7 +272,12 @@ export function UndercutBoard({
           {seats.map((seat, i) => (
             <div key={i} className={styles.scoreRow}>
               <span className={styles.scoreName} style={{ color: PLAYER_COLORS[i] }}>
-                {seat.name}
+                {seat.online ? (
+                  <PlayerMark {...seat.online} />
+                ) : (
+                  seat.kind === "cpu" && seats.some((s) => s.online) && <CpuMark />
+                )}
+                <span>{seat.name}</span>
               </span>
               <span className={styles.pips}>
                 {Array.from({ length: matchTarget }, (_, p) => (

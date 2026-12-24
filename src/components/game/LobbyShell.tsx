@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { GameInfo } from "../../data/games";
 import type { Difficulty } from "../../games/types";
+import { AccountButton } from "../../account/AccountButton";
 import { InviteFriends } from "../../account/InviteFriends";
 import { lobby, takeInvitee } from "../../account/party";
-import { useAccount } from "../../account/useAccount";
+import { identityOf, useAccount } from "../../account/useAccount";
 import { getDisplayName, setDisplayName } from "../../online/firebase";
 import type { RoomHandle } from "../../online/useRoom";
 import { Button } from "../Button/Button";
 import { DifficultyPicker } from "./DifficultyPicker";
+import { CpuMark, PlayerMark } from "./PlayerMark";
 import { cx } from "../../lib/cx";
 import styles from "./LobbyShell.module.css";
 
@@ -35,10 +37,10 @@ interface LobbyShellProps {
   /** Online wiring; omit to hide the online tab's internals. */
   room: RoomHandle;
   /** `forFriend`: opened to invite someone, so leave their seat free. */
-  onCreateRoom: (displayName: string, forFriend?: boolean) => Promise<void>;
+  onCreateRoom: (forFriend?: boolean) => Promise<void>;
   /** Pre-filled room code from a ?room= link. */
   pendingJoinCode?: string;
-  onJoinRoom: (code: string, displayName: string) => Promise<void>;
+  onJoinRoom: (code: string) => Promise<void>;
   onStartOnline: () => Promise<void>;
 }
 
@@ -65,11 +67,7 @@ export function LobbyShell({
     setDisplayName(value);
   };
 
-  // Signed-in players start with their username, but can still play as anyone.
-  const username = useAccount()?.username;
-  useEffect(() => {
-    if (username && !getDisplayName()) saveName(username);
-  }, [username]);
+  const account = useAccount();
 
   // Came here to play a friend: open a room and ask them in.
   const invitee = useRef<string | null>(null);
@@ -78,7 +76,7 @@ export function LobbyShell({
     if (!friend || !room.configured) return;
     invitee.current = friend;
     onModeChange("online");
-    onCreateRoom(name || "Guest", true).catch(() => {});
+    onCreateRoom(true).catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -90,6 +88,17 @@ export function LobbyShell({
       if (waiting) invitee.current = null; // only asked into the first room
     };
   }, [waiting, room.leave]);
+
+  // Signed in or out, or changed username, since sitting down.
+  const seat = room.room?.seats[room.mySeat];
+  useEffect(() => {
+    if (!waiting || !seat || account === undefined) return;
+    const me = identityOf(account);
+    if (me.account !== Boolean(seat.account) || (me.account && me.name !== seat.name)) {
+      void room.setIdentity(me);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [waiting, account, seat?.name, seat?.account]);
 
   const shareUrl = room.code
     ? `${window.location.origin}${game.route}?room=${room.code}`
@@ -161,14 +170,20 @@ export function LobbyShell({
 
         {mode === "online" && room.configured && !room.room && (
           <div className={styles.block}>
-            <h4 className={styles.blockTitle}>Display name</h4>
-            <input
-              className={styles.input}
-              value={name}
-              maxLength={20}
-              placeholder="Guest"
-              onChange={(e) => saveName(e.target.value)}
-            />
+            <h4 className={styles.blockTitle}>Playing as</h4>
+            <div className={styles.playingAs}>
+              {account !== undefined && !account?.username && (
+                <input
+                  className={cx(styles.input, styles.guestName)}
+                  value={name}
+                  maxLength={20}
+                  placeholder="Guest"
+                  aria-label="Guest name"
+                  onChange={(e) => saveName(e.target.value)}
+                />
+              )}
+              <AccountButton className={cx(styles.account, account?.username && styles.signedIn)} />
+            </div>
             {settings && (
               <>
                 <h4 className={styles.blockTitle}>Settings</h4>
@@ -176,7 +191,7 @@ export function LobbyShell({
               </>
             )}
             <div className={styles.onlineActions}>
-              <Button onClick={() => quietly(onCreateRoom(name || "Guest"))} disabled={room.busy}>
+              <Button onClick={() => quietly(onCreateRoom())} disabled={room.busy}>
                 <i className="fas fa-plus"></i> Create room
               </Button>
               <div className={styles.joinRow}>
@@ -190,7 +205,7 @@ export function LobbyShell({
                 <Button
                   variant="secondary"
                   disabled={room.busy || joinCode.trim().length < 4}
-                  onClick={() => quietly(onJoinRoom(joinCode, name || "Guest"))}
+                  onClick={() => quietly(onJoinRoom(joinCode))}
                 >
                   Join
                 </Button>
@@ -224,7 +239,23 @@ export function LobbyShell({
             <ul className={styles.seatList}>
               {room.room.seats.map((seat, i) => (
                 <li key={i} className={styles.seat}>
-                  <span className={styles.seatNum}>P{i + 1}</span> {seat.name}
+                  <span className={styles.seatNum}>P{i + 1}</span>
+                  <span
+                    className={cx(
+                      styles.seatName,
+                      seat.kind === "human" && !seat.account && styles.seatGuest,
+                    )}
+                  >
+                    {seat.kind === "human" ? (
+                      <PlayerMark name={seat.name} account={Boolean(seat.account)} />
+                    ) : (
+                      <CpuMark />
+                    )}
+                    {seat.name}
+                  </span>
+                  {seat.kind === "human" && !seat.account && seat.name !== "Guest" && (
+                    <span className={styles.guestTag}>Guest</span>
+                  )}
                   {seat.kind === "cpu" && <span className={styles.seatTag}>CPU</span>}
                   {seat.uid === room.myUid && <span className={styles.seatTag}>you</span>}
                 </li>

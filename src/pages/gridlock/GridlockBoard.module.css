@@ -151,16 +151,26 @@
 
 .badgeRow > span {
     display: flex;
+    min-width: 0;
     gap: 10px;
 }
 
 .badge {
     display: inline-flex;
+    min-width: 0;
     align-items: center;
     gap: 12px;
     padding: 6px 14px;
     background: var(--black-soft);
     border: 2px solid var(--pc);
+}
+
+.badgePlayer {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 8px;
+    color: var(--pc);
 }
 
 .badgeName {
@@ -169,7 +179,6 @@
     font-size: 0.72rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: var(--pc);
     max-width: 110px;
     white-space: nowrap;
     overflow: hidden;
@@ -185,9 +194,10 @@
 
 .badgeActive {
     background: var(--pc);
+    --mark-ink: var(--pc);
 }
 
-.badgeActive .badgeName,
+.badgeActive .badgePlayer,
 .badgeActive .badgeScore {
     color: var(--black);
 }

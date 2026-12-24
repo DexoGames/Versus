@@ -1,0 +1,29 @@
+/* Takes the colour of the text around it. Set --mark-size to resize it, and
+   --mark-ink where the tile sits on something other than black. */
+.mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--mark-size, 20px);
+    height: var(--mark-size, 20px);
+    background: currentColor;
+    font-family: var(--font-display);
+    font-size: calc(var(--mark-size, 20px) * 0.6);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0;
+    -webkit-text-fill-color: var(--mark-ink, var(--black));
+}
+
+.guest {
+    background: none;
+    border: 1.5px dashed currentColor;
+    -webkit-text-fill-color: currentColor;
+}
+
+.cpu {
+    background: none;
+    font-size: calc(var(--mark-size, 20px) * 0.75);
+    -webkit-text-fill-color: currentColor;
+}

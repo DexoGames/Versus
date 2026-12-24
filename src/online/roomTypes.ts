@@ -1,4 +1,4 @@
-import type { Json } from "../games/types";
+import type { Json, SeatConfig } from "../games/types";
 
 export type GameId = "gridlock" | "spellout" | "undercut";
 export type RoomStatus = "waiting" | "active" | "finished";
@@ -8,6 +8,8 @@ export interface RoomSeat {
   uid: string;
   name: string;
   kind: "human" | "cpu";
+  /** `name` is a signed-in player's username. Missing or false for guests. */
+  account?: boolean;
 }
 
 export interface RoomDoc {
@@ -39,6 +41,18 @@ export interface RoomDoc {
   updatedAt: number;
   /** Firestore TTL field: abandoned rooms are deleted after this. */
   expireAt: Date;
+}
+
+/** The room's seats as this player's match sees them. */
+export function matchSeats(doc: RoomDoc, mySeat: number): SeatConfig[] {
+  return doc.seats.map((seat, i) => {
+    if (seat.kind === "cpu") return { kind: "cpu", name: seat.name, difficulty: 2 };
+    return {
+      kind: i === mySeat ? "human" : "remote",
+      name: i === mySeat ? "You" : seat.name,
+      online: { name: seat.name, account: Boolean(seat.account) },
+    };
+  });
 }
 
 /** How long a room lives before Firestore's TTL policy may delete it. */

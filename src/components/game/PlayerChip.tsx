@@ -1,6 +1,7 @@
 import { cx } from "../../lib/cx";
 import { PLAYER_COLORS } from "../../games/types";
 import type { SeatConfig } from "../../games/types";
+import { PlayerMark } from "./PlayerMark";
 import styles from "./PlayerChip.module.css";
 
 interface PlayerChipProps {
@@ -20,7 +21,13 @@ export function PlayerChip({ seat, index, score, active, note, won }: PlayerChip
       className={cx(styles.chip, active && styles.active, won && styles.won)}
       style={{ ["--chip-color" as string]: color }}
     >
-      <span className={styles.swatch} />
+      {seat.online ? (
+        <span className={styles.mark}>
+          <PlayerMark {...seat.online} />
+        </span>
+      ) : (
+        <span className={styles.swatch} />
+      )}
       <span className={styles.name}>
         {seat.name}
         {seat.kind === "cpu" && <span className={styles.kind}> CPU</span>}

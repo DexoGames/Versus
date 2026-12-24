@@ -5,7 +5,7 @@ import { bidRange, createInitial, undercutEngine } from "../../games/undercut/en
 import type { UndercutState } from "../../games/undercut/types";
 import { difficultyInfo, type Difficulty, type Json, type SeatConfig } from "../../games/types";
 import { useMatch } from "../../hooks/useMatch";
-import { hashBid, randomSalt } from "../../online/roomTypes";
+import { hashBid, matchSeats, randomSalt } from "../../online/roomTypes";
 import { connectionStatus, useRoom, type RoomHandle } from "../../online/useRoom";
 import { useRoomLink } from "../../online/useRoomLink";
 import { GameOverCard } from "../../components/game/GameOverCard";
@@ -41,16 +41,7 @@ export function UndercutPage() {
     if (!room.room || room.room.status !== "active" || setup?.online) return;
     const doc = room.room;
     setSetup({
-      seats: doc.seats.map((seat, i) => ({
-        kind:
-          i === room.mySeat
-            ? "human"
-            : seat.kind === "cpu"
-              ? "cpu"
-              : "remote",
-        name: i === room.mySeat ? "You" : seat.name,
-        difficulty: 2,
-      })),
+      seats: matchSeats(doc, room.mySeat),
       matchTarget: (doc.config.matchTarget as number) ?? 3,
       online: true,
     });
@@ -138,21 +129,18 @@ export function UndercutPage() {
           onStart={startLocal}
           room={room}
           pendingJoinCode={roomParam ?? undefined}
-          onCreateRoom={async (name, forFriend) => {
+          onCreateRoom={async (forFriend) => {
             await room.createRoom(
               "undercut",
               { playerCount, matchTarget },
               playerCount,
-              name,
               undercutEngine.serialize(
                 createInitial({ playerCount, roundTarget: ROUND_TARGET, matchTarget }),
               ),
               forFriend ? 0 : Math.min(cpuSeats, playerCount - 1),
             );
           }}
-          onJoinRoom={async (code, name) => {
-            await room.joinRoom(code, name);
-          }}
+          onJoinRoom={room.joinRoom}
           onStartOnline={async () => {
             await room.startGame();
           }}

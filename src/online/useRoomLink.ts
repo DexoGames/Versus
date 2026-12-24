@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
-import { getDisplayName } from "./firebase";
 import type { RoomHandle } from "./useRoom";
 
 /**
@@ -26,7 +25,7 @@ export function useRoomLink(room: RoomHandle): string | null {
       return;
     }
     if (room.configured && !room.code && !room.busy && !room.error) {
-      void room.joinRoom(roomParam, getDisplayName() || "Guest").catch(() => {
+      void room.joinRoom(roomParam).catch(() => {
         // Surfaced via room.error in the lobby.
       });
     }

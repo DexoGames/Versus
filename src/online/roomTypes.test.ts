@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isStale, type RoomDoc } from "./roomTypes";
+import { isStale, matchSeats, type RoomDoc } from "./roomTypes";
 
 const doc = (over: Partial<RoomDoc> = {}) =>
   ({ status: "active", round: 1, moveCount: 0, commits: {}, reveals: {}, ...over }) as RoomDoc;
@@ -20,5 +20,22 @@ describe("isStale", () => {
     expect(isStale(doc({ moveCount: 3 }), doc({ moveCount: 2 }))).toBe(true);
     expect(isStale(doc({ commits: { 0: "a" } }), doc())).toBe(true);
     expect(isStale(doc(), doc({ status: "waiting" }))).toBe(true);
+  });
+});
+
+describe("matchSeats", () => {
+  it("shows me as You but keeps who everyone is", () => {
+    const room = doc({
+      seats: [
+        { uid: "a", name: "PixelFox", kind: "human", account: true },
+        { uid: "b", name: "Marcus", kind: "human" },
+        { uid: "cpu", name: "CPU 1", kind: "cpu" },
+      ],
+    });
+    expect(matchSeats(room, 0)).toEqual([
+      { kind: "human", name: "You", online: { name: "PixelFox", account: true } },
+      { kind: "remote", name: "Marcus", online: { name: "Marcus", account: false } },
+      { kind: "cpu", name: "CPU 1", difficulty: 2 },
+    ]);
   });
 });

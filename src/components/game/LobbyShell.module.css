@@ -159,6 +159,44 @@
     border-color: var(--accent);
 }
 
+/* A dashed outline means guest and a solid one means account, here and in the
+   player marks (PlayerMark). */
+.playingAs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    min-height: 44px;
+}
+
+.guestName {
+    border-style: dashed;
+}
+
+.account button {
+    min-height: 44px;
+    font-weight: 700;
+    font-size: 0.8rem;
+    color: var(--accent);
+}
+
+.account button:hover {
+    color: var(--bone);
+}
+
+.signedIn button {
+    max-width: 260px;
+    padding: 5px 14px 5px 7px;
+    background: var(--black-soft);
+    border: 2px solid var(--line-on-black);
+    color: var(--bone);
+    transition: border-color 0.15s ease;
+}
+
+.signedIn button:hover {
+    border-color: var(--accent);
+}
+
 .onlineActions {
     display: flex;
     align-items: center;
@@ -242,6 +280,27 @@
     font-weight: 700;
     color: var(--accent);
     font-size: 0.68rem;
+}
+
+.seat {
+    --mark-size: 24px;
+}
+
+.seatName {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.seatGuest {
+    color: var(--bone-dim);
+}
+
+.guestTag {
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--bone-dim);
 }
 
 .seatTag {

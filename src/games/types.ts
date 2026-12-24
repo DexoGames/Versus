@@ -73,4 +73,6 @@ export interface SeatConfig {
   kind: PlayerKind;
   name: string;
   difficulty?: Difficulty;
+  /** Who an online player is to everyone else, where `name` may be "You". */
+  online?: { name: string; account: boolean };
 }

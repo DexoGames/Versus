@@ -5,6 +5,7 @@ import { createInitialGridlock, gridlockEngine } from "../../games/gridlock/engi
 import type { GridlockState, Point } from "../../games/gridlock/types";
 import { difficultyInfo, type Difficulty, type Json, type SeatConfig } from "../../games/types";
 import { useMatch } from "../../hooks/useMatch";
+import { matchSeats } from "../../online/roomTypes";
 import { useOnlineSync } from "../../online/useOnlineSync";
 import { connectionStatus, useRoom } from "../../online/useRoom";
 import { useRoomLink } from "../../online/useRoomLink";
@@ -46,10 +47,7 @@ export function GridlockPage() {
   useEffect(() => {
     if (!room.room || room.room.status !== "active" || setup?.online) return;
     const doc = room.room;
-    const seats: SeatConfig[] = doc.seats.map((seat, i) => ({
-      kind: i === room.mySeat ? "human" : "remote",
-      name: i === room.mySeat ? "You" : seat.name,
-    }));
+    const seats = matchSeats(doc, room.mySeat);
     setSetup({
       seats,
       initialState: doc.state
@@ -132,18 +130,15 @@ export function GridlockPage() {
           onStart={startLocal}
           room={room}
           pendingJoinCode={roomParam ?? undefined}
-          onCreateRoom={async (name) => {
+          onCreateRoom={async () => {
             await room.createRoom(
               "gridlock",
               { gridSize, playerCount },
               playerCount,
-              name,
               gridlockEngine.serialize(createInitialGridlock(gridSize, playerCount)),
             );
           }}
-          onJoinRoom={async (code, name) => {
-            await room.joinRoom(code, name);
-          }}
+          onJoinRoom={room.joinRoom}
           onStartOnline={async () => {
             await room.startGame();
           }}

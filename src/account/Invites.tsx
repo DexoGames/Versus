@@ -5,7 +5,7 @@ import type { Invite } from "./dexo-account.js";
 import { configured } from "./dexo-account-config.js";
 import styles from "./Friends.module.css";
 import { accept, dismiss } from "./party";
-import { loadAccount, useAccount } from "./useAccount";
+import { loadAccount } from "./useAccount";
 
 const idOf = (i: Invite) => `${i.from} ${i.code}`;
 
@@ -15,7 +15,6 @@ export function Invites() {
   const [answered, setAnswered] = useState<readonly string[]>([]);
   const navigate = useNavigate();
   const here = new URLSearchParams(useLocation().search).get("room");
-  const username = useAccount()?.username;
 
   useEffect(() => {
     if (!configured) return;
@@ -48,7 +47,7 @@ export function Invites() {
             <p>
               <b>{invite.username}</b> invited you to {game.title}
             </p>
-            <button type="button" className={styles.join} onClick={answer(() => accept(navigate, invite, username))}>
+            <button type="button" className={styles.join} onClick={answer(() => accept(navigate, invite))}>
               Join
             </button>
             <button
