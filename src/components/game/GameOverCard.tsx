@@ -19,6 +19,8 @@ interface GameOverCardProps {
   detail?: string | null;
   /** Hidden for online games (a rematch needs a fresh room). */
   onRematch?: () => void;
+  /** Opens a review of the game, where there is one. */
+  onReview?: () => void;
   onBackToLobby: () => void;
 }
 
@@ -30,6 +32,7 @@ export function GameOverCard({
   seats,
   detail,
   onRematch,
+  onReview,
   onBackToLobby,
 }: GameOverCardProps) {
   const recorded = useRef(false);
@@ -64,6 +67,11 @@ export function GameOverCard({
         {detail && <p className={styles.detail}>{detail}</p>}
         <div className={styles.actions}>
           {onRematch && <Button onClick={onRematch}>Rematch</Button>}
+          {onReview && (
+            <Button variant={onRematch ? "secondary" : "primary"} onClick={onReview}>
+              Review
+            </Button>
+          )}
           <Button variant="secondary" onClick={onBackToLobby}>
             Back to lobby
           </Button>

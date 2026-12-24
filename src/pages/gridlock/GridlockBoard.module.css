@@ -25,16 +25,16 @@
 
 .chain {
     fill: none;
-    stroke-width: 5;
+    stroke-width: 4;
     stroke-linecap: square;
     stroke-linejoin: miter;
-    opacity: 0.72;
+    opacity: 0.5;
 }
 
-/* the freshest segments, drawn full-strength over the slightly faded base */
+/* each player's latest turn */
 .recent {
     fill: none;
-    stroke-width: 5;
+    stroke-width: 9;
     stroke-linecap: square;
     stroke-linejoin: miter;
     opacity: 1;
@@ -118,6 +118,12 @@
     stroke-dasharray: 4 5;
     opacity: 0.35;
     pointer-events: none;
+}
+
+.better {
+    stroke: var(--grade);
+    stroke-width: 4;
+    stroke-dasharray: 8 6;
 }
 
 .target {

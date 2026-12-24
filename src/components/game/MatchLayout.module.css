@@ -55,3 +55,16 @@
     padding: 12px;
     container-type: size;
 }
+
+/* Content that outgrows a small screen, so it scrolls there instead. */
+@media (max-width: 900px) {
+    .scrolls {
+        flex: none;
+        padding-bottom: 16px;
+    }
+
+    .scrolls .arena {
+        flex: none;
+        container-type: inline-size;
+    }
+}

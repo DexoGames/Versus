@@ -165,17 +165,6 @@ export function movesForPlayer(sim: Sim, player: number): Point[] {
 /* polygon geometry (ports of the Unity helpers)                       */
 /* ------------------------------------------------------------------ */
 
-/** Shoelace area of a closed dot loop. */
-export function polygonArea(vertices: Point[]): number {
-  let area = 0;
-  let j = vertices.length - 1;
-  for (let i = 0; i < vertices.length; i++) {
-    area += (vertices[j].x + vertices[i].x) * (vertices[j].y - vertices[i].y);
-    j = i;
-  }
-  return Math.abs(area / 2);
-}
-
 /**
  * Even-odd point-in-polygon (port of Gridlock.IsPointInPolygon). Used for the
  * quarter-sample tests — samples never sit exactly on a drawable segment.
@@ -247,55 +236,116 @@ function rayIntersectsSegment(px: number, py: number, a: Point, b: Point): boole
 /* enclosure detection (port of EnclosureDetector.GoDownBranchBFS)     */
 /* ------------------------------------------------------------------ */
 
+// Scratch space for smallestLoop: one entry per chain position, so a search
+// walking thousands of positions doesn't allocate. Grows if a game needs it.
+let room = 0;
+let dots: Int16Array; // the dot at each position
+let next: Int16Array; // the next position on the same dot, or -1
+let seen: Uint8Array;
+let owner: Uint8Array;
+let queue: Int16Array; // positions to walk from…
+let parent: Int16Array; // …the entry each was reached from…
+let cross: Int32Array; // …and twice the signed area swept so far
+function reserve(positions: number) {
+  if (positions <= room) return;
+  room = positions * 2;
+  dots = new Int16Array(room);
+  next = new Int16Array(room);
+  seen = new Uint8Array(room);
+  owner = new Uint8Array(room);
+  queue = new Int16Array(room + 1);
+  parent = new Int16Array(room + 1);
+  cross = new Int32Array(room + 1);
+}
+const firstAt = new Int16Array(256);
+const lastAt = new Int16Array(256);
+
 /**
- * All closed loops of drawn segments through the mover's new head, found by
- * walking chain positions and hopping between chains at shared dots. Keeps
- * the Unity BFS's global visited set, quirks and all.
+ * The smallest closed loop of drawn segments through the mover's new head,
+ * found by walking chain positions and hopping between chains at shared dots.
+ * Keeps the Unity BFS's global visited set, quirks and all: the order things
+ * are visited in decides which loops are found and which of equals wins.
  */
-function collectCycles(sim: Sim, player: number): Point[][] {
-  const chains = sim.chains;
-  const startIndex = chains[player].length - 1;
-  const start = chains[player][startIndex];
-  const results: Point[][] = [];
-  const visited = new Set<number>();
-  const key = (p: number, i: number) => p * 4096 + i;
+function smallestLoop(sim: Sim, player: number): Point[] | null {
+  const { n, chains } = sim;
+  let total = 0;
+  for (const chain of chains) total += chain.length;
+  reserve(total);
 
-  const queue: Array<{ verts: Point[]; player: number; index: number }> = [
-    { verts: [start], player, index: startIndex },
-  ];
-  visited.add(key(player, startIndex));
+  firstAt.fill(-1, 0, n * n);
+  let pos = 0;
+  let startPos = 0;
+  for (let p = 0; p < chains.length; p++) {
+    const chain = chains[p];
+    for (let i = 0; i < chain.length; i++, pos++) {
+      const dot = chain[i].x * n + chain[i].y;
+      dots[pos] = dot;
+      next[pos] = -1;
+      seen[pos] = 0;
+      owner[pos] = p;
+      if (firstAt[dot] < 0) firstAt[dot] = pos;
+      else next[lastAt[dot]] = pos;
+      lastAt[dot] = pos;
+    }
+    if (p === player) startPos = pos - 1;
+  }
 
-  for (let qi = 0; qi < queue.length; qi++) {
-    const node = queue[qi];
-    const chain = chains[node.player];
-    for (const step of [-1, 1] as const) {
-      const ni = node.index + step;
-      if (ni < 0 || ni >= chain.length || visited.has(key(node.player, ni))) continue;
-      visited.add(key(node.player, ni));
+  // Twice the shoelace term between two dots.
+  const sweep = (d: number, e: number) =>
+    (((d / n) | 0) + ((e / n) | 0)) * ((d % n) - (e % n));
 
-      const dot = chain[ni];
-      if (dot.x === start.x && dot.y === start.y && node.verts.length > 2) {
-        results.push(node.verts);
+  const start = dots[startPos];
+  queue[0] = startPos;
+  parent[0] = -1;
+  cross[0] = 0;
+  seen[startPos] = 1;
+  let queued = 1;
+  let best = -1;
+  let bestArea = Infinity;
+
+  for (let q = 0; q < queued; q++) {
+    const at = queue[q];
+    for (let step = -1; step <= 1; step += 2) {
+      const to = at + step;
+      if (to < 0 || to >= total || owner[to] !== owner[at] || seen[to]) continue;
+      seen[to] = 1;
+
+      const dot = dots[to];
+      // A loop needs at least three dots, so two steps from the start.
+      if (dot === start && parent[q] > 0) {
+        const area = Math.abs(cross[q] + sweep(dots[at], start));
+        if (area < bestArea) {
+          bestArea = area;
+          best = q;
+        }
         continue;
       }
-      if (node.verts.some((v) => v.x === dot.x && v.y === dot.y)) continue;
+      let onPath = false;
+      for (let k = q; k >= 0 && !onPath; k = parent[k]) onPath = dots[queue[k]] === dot;
+      if (onPath) continue;
 
-      const extended = [...node.verts, dot];
+      const swept = cross[q] + sweep(dots[at], dot);
       // Hop onto every other chain position sharing this dot.
-      for (let p2 = 0; p2 < chains.length; p2++) {
-        const other = chains[p2];
-        for (let i2 = 0; i2 < other.length; i2++) {
-          if (p2 === node.player && i2 === ni) continue;
-          if (other[i2].x !== dot.x || other[i2].y !== dot.y) continue;
-          if (visited.has(key(p2, i2))) continue;
-          visited.add(key(p2, i2));
-          queue.push({ verts: extended, player: p2, index: i2 });
-        }
+      for (let other = firstAt[dot]; other >= 0; other = next[other]) {
+        if (seen[other]) continue;
+        seen[other] = 1;
+        queue[queued] = other;
+        parent[queued] = q;
+        cross[queued++] = swept;
       }
-      queue.push({ verts: extended, player: node.player, index: ni });
+      queue[queued] = to;
+      parent[queued] = q;
+      cross[queued++] = swept;
     }
   }
-  return results;
+  if (best < 0) return null;
+
+  const loop: Point[] = [];
+  for (let k = best; k >= 0; k = parent[k]) {
+    const dot = dots[queue[k]];
+    loop.push({ x: (dot / n) | 0, y: dot % n });
+  }
+  return loop.reverse();
 }
 
 /**
@@ -312,17 +362,7 @@ function findEnclosure(sim: Sim, player: number): Point[] | null {
   for (const area of sim.areas) {
     if (pointInPolygonStrict(mx, my, area.vertices)) return null;
   }
-
-  let best: Point[] | null = null;
-  let bestArea = Infinity;
-  for (const cycle of collectCycles(sim, player)) {
-    const a = polygonArea(cycle);
-    if (a < bestArea) {
-      bestArea = a;
-      best = cycle;
-    }
-  }
-  return best;
+  return smallestLoop(sim, player);
 }
 
 /** Sample offsets within a cell — the four quarter-triangle centres. */
@@ -350,8 +390,15 @@ function claimQuartersInto(
   player: number,
 ): number[] {
   const claimed: number[] = [];
-  for (let cy = 0; cy < nc; cy++) {
-    for (let cx = 0; cx < nc; cx++) {
+  let minX = nc, maxX = 0, minY = nc, maxY = 0;
+  for (const { x, y } of poly) {
+    minX = Math.min(minX, x);
+    maxX = Math.max(maxX, x);
+    minY = Math.min(minY, y);
+    maxY = Math.max(maxY, y);
+  }
+  for (let cy = minY; cy < maxY; cy++) {
+    for (let cx = minX; cx < maxX; cx++) {
       for (let k = 0; k < 4; k++) {
         const idx = (cy * nc + cx) * 4 + k;
         if (quarterOwner[idx] !== -1) continue;

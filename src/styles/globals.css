@@ -86,6 +86,16 @@
     --accent-soft: rgba(63, 156, 98, 0.12);
 }
 
+/* Gridlock review grades: fixed meanings, clear of the players' rose and teal */
+[data-grade="brilliant"] { --grade: #b06bff; }
+[data-grade="great"] { --grade: #3aabff; }
+[data-grade="best"] { --grade: #46c46a; }
+[data-grade="good"] { --grade: #8fb58f; }
+[data-grade="book"] { --grade: #b39a72; }
+[data-grade="inaccuracy"] { --grade: #e3cd3f; }
+[data-grade="mistake"] { --grade: #ff8a3a; }
+[data-grade="blunder"] { --grade: #ff4d4d; }
+
 /* Account panel (src/account) */
 :root {
     --dx-bg: var(--black-soft);

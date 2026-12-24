@@ -16,6 +16,7 @@ import { LobbyShell, type LobbyMode } from "../../components/game/LobbyShell";
 import { MatchLayout } from "../../components/game/MatchLayout";
 import { OptionRow } from "../../components/game/OptionRow";
 import { GamePageFrame } from "../GamePageFrame";
+import { GameReview } from "./GameReview";
 import { GridlockBoard } from "./GridlockBoard";
 import { OpeningBanner, useOpening } from "./OpeningBanner";
 
@@ -204,6 +205,7 @@ function GridlockMatch({
   const { state, winResult, currentPlayer, thinking } = match;
   const activeSeat = setup.seats[currentPlayer];
   const opening = useOpening(state);
+  const [reviewing, setReviewing] = useState(false);
 
   const legalMoves = useMemo(() => {
     if (winResult.over || thinking) return [];
@@ -222,6 +224,14 @@ function GridlockMatch({
         ? <OpeningBanner opening={opening} seats={setup.seats} />
         : `Waiting for ${activeSeat.name}…`;
 
+  if (reviewing) {
+    return (
+      <MatchLayout fit scrolls status={<OpeningBanner opening={opening} seats={setup.seats} />}>
+        <GameReview final={state} seats={setup.seats} onRematch={setup.online ? undefined : onRematch} />
+      </MatchLayout>
+    );
+  }
+
   return (
     <MatchLayout
       fit
@@ -236,6 +246,7 @@ function GridlockMatch({
             seats={setup.seats}
             detail={WIN_REASONS[winResult.reason ?? ""] ?? undefined}
             onRematch={setup.online ? undefined : onRematch}
+            onReview={setup.seats.length === 2 ? () => setReviewing(true) : undefined}
             onBackToLobby={onExit}
           />
         ) : undefined

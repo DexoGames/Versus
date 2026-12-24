@@ -63,6 +63,15 @@ const LINES: Record<string, { key: ArchetypeKey; name: string }> = {
   FFUBU: { key: "ell", name: "The Ell" },
 };
 
+/** Each family's one sound line, by its first three edges. */
+const MAIN_LINES: Record<string, string> = {
+  FFF: "FFFU",
+  FFU: "FFUU",
+  FUF: "FUFU",
+  FUU: "FUUF",
+  FUB: "FUBD",
+};
+
 const OPENING_EDGES = 5;
 
 export interface PlayerOpening {
@@ -79,12 +88,12 @@ export interface OpeningResult {
 const firstAxis = ([a, b]: Point[]): "x" | "y" => (a.x !== b.x ? "x" : "y");
 
 /** A chain's opening edges as F/U/B/D, the same from either corner or wall. */
-function encode(chain: Point[]): string {
+function encode(chain: Point[], edges = OPENING_EDGES): string {
   const [home] = chain;
   const along = firstAxis(chain);
   const across = along === "x" ? "y" : "x";
   let line = "";
-  for (let i = 1; i <= OPENING_EDGES; i++) {
+  for (let i = 1; i <= edges; i++) {
     const step = (axis: "x" | "y") =>
       (chain[i][axis] - chain[i - 1][axis]) * (home[axis] === 0 ? 1 : -1);
     const f = step(along);
@@ -97,6 +106,17 @@ function encode(chain: Point[]): string {
 function classify(chain: Point[]): PlayerOpening | null {
   const line = encode(chain);
   return LINES[line] ?? LINES[line.slice(0, 4)] ?? null;
+}
+
+/**
+ * How a player's nth edge (from 1) stands by the book: still on a main line,
+ * the fourth edge that leaves one, or neither.
+ */
+export function bookMove(chain: Point[], edge: number): "main" | "sideline" | null {
+  if (edge > 4) return null;
+  const line = encode(chain, edge);
+  if (Object.values(MAIN_LINES).some((main) => main.startsWith(line))) return "main";
+  return edge === 4 && LINES[line] ? "sideline" : null;
 }
 
 /** Names for when both players strike out instead of fencing. */

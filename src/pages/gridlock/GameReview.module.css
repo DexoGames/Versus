@@ -1,0 +1,280 @@
+/* Fills the match arena: board on the left, the read of it on the right. */
+.review {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 24px;
+    width: 100%;
+    height: 100%;
+    font-family: var(--font-mono);
+    color: var(--bone);
+}
+
+.board {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    container-type: size;
+}
+
+.panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: safe center;
+    gap: 12px;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.loading {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--bone-dim);
+}
+
+.bar {
+    height: 6px;
+    background: var(--line-on-black);
+}
+
+.bar span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.15s linear;
+}
+
+/* ---- accuracy and grade counts ---- */
+
+.summary {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    text-align: center;
+    font-size: 0.74rem;
+    line-height: 1.2;
+}
+
+.summary thead th {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.summary thead td {
+    width: 46%;
+}
+
+.summary tbody th {
+    font-weight: 500;
+    color: var(--bone-dim);
+}
+
+.summary tbody th > span {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 1px 0 1px 14px;
+}
+
+.accuracy td {
+    padding: 2px 0 6px;
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+    line-height: 1;
+}
+
+.summary button {
+    width: 100%;
+    padding: 3px 0;
+    background: none;
+    border: none;
+    color: var(--bone);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.summary button:hover {
+    background: var(--line-on-black);
+}
+
+.summary button:disabled {
+    background: none;
+    color: var(--bone-dim);
+    opacity: 0.45;
+    cursor: default;
+}
+
+/* ---- graph ---- */
+
+.chance {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 4px;
+    font-size: 0.7rem;
+    color: var(--bone-dim);
+}
+
+.chance span {
+    font-weight: 700;
+    color: var(--bone);
+}
+
+.plot {
+    position: relative;
+    height: 72px;
+    cursor: pointer;
+    touch-action: none;
+}
+
+.plot svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.plot svg line,
+.plot svg polyline {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+}
+
+.even {
+    stroke: var(--bone);
+    stroke-opacity: 0.2;
+}
+
+.line {
+    stroke: var(--bone);
+    stroke-width: 2;
+    stroke-linejoin: round;
+}
+
+.hover {
+    stroke: var(--bone);
+    stroke-opacity: 0.4;
+}
+
+.cursor {
+    stroke: var(--bone);
+    stroke-width: 2;
+}
+
+.point {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    outline: 2px solid var(--black-soft);
+    background: var(--grade);
+    pointer-events: none;
+}
+
+/* ---- this move, and stepping ---- */
+
+.controls {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* Always two lines tall, so stepping never moves the buttons. */
+.move {
+    display: flex;
+    gap: 10px;
+    height: 2.6rem;
+    font-size: 0.78rem;
+    line-height: 1.3rem;
+    color: var(--bone-dim);
+}
+
+.move strong {
+    color: var(--bone);
+}
+
+.nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr 64px 1fr 1fr;
+    align-items: center;
+    gap: 6px;
+}
+
+.nav button {
+    height: 40px;
+    background: transparent;
+    border: 2px solid var(--line-on-black);
+    color: var(--bone);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+}
+
+.nav button:hover {
+    border-color: var(--bone);
+}
+
+.nav button:disabled {
+    border-color: var(--line-on-black);
+    opacity: 0.35;
+    cursor: default;
+}
+
+.count {
+    text-align: center;
+    font-size: 0.74rem;
+    color: var(--bone-dim);
+}
+
+.rematch {
+    justify-content: center;
+}
+
+/* Too short for the whole panel: stepping stays in view, the rest scrolls. */
+@media (min-width: 901px) and (max-height: 700px) {
+    .controls {
+        order: -1;
+    }
+}
+
+/* Stacked: the board and its controls first, then scroll for the detail. */
+@media (max-width: 900px) {
+    .review {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        height: auto;
+    }
+
+    .board {
+        display: block;
+        container-type: normal;
+    }
+
+    /* Lets the controls stick to the screen while the board scrolls by. */
+    .panel {
+        display: contents;
+    }
+
+    .board {
+        order: -2;
+    }
+
+    .controls {
+        order: -1;
+        position: sticky;
+        bottom: 0;
+        z-index: 1;
+        padding: 10px 0;
+        background: var(--black-soft);
+    }
+
+    .nav button {
+        height: 46px;
+    }
+}

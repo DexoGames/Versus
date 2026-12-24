@@ -2,8 +2,10 @@ import { useMemo } from "react";
 import { PLAYER_COLORS, type SeatConfig } from "../../games/types";
 import { regionValues } from "../../games/gridlock/sim";
 import type { GridlockState, Point } from "../../games/gridlock/types";
+import type { ReviewedMove } from "../../games/gridlock/review";
 import { PlayerMark } from "../../components/game/PlayerMark";
 import { cx } from "../../lib/cx";
+import { GradeBadge } from "./GradeBadge";
 import styles from "./GridlockBoard.module.css";
 
 const CELL = 72;
@@ -13,12 +15,16 @@ interface GridlockBoardProps {
   state: GridlockState;
   /** Legal targets for the local player to act; empty = board not interactive. */
   legalMoves: Point[];
-  onMove: (move: Point) => void;
+  onMove?: (move: Point) => void;
   /** Seats, so each score badge can sit at its player's home corner. */
   seats: SeatConfig[];
   /** Winning seats once the game is over (for badge highlight). */
   winners: number[];
   over: boolean;
+  /** Whether the last move made the latest capture, so it should pop. */
+  fresh?: boolean;
+  /** In a review, the move just made: shows its grade and any better move. */
+  reviewed?: ReviewedMove;
 }
 
 /**
@@ -37,6 +43,8 @@ export function GridlockBoard({
   seats,
   winners,
   over,
+  fresh: captured = true,
+  reviewed,
 }: GridlockBoardProps) {
   const n = state.config.gridSize;
   const size = PAD * 2 + CELL * (n - 1);
@@ -45,6 +53,10 @@ export function GridlockBoard({
     x: PAD + p.x * CELL,
     y: PAD + (n - 1 - p.y) * CELL,
   });
+
+  // Nothing to draw until a chain has left its corner (a square cap would show).
+  const path = (points: Point[]) =>
+    points.length < 2 ? "" : points.map((p) => `${toSvg(p).x},${toSvg(p).y}`).join(" ");
 
   const heads = state.chains.map((chain) => chain[chain.length - 1]);
 
@@ -98,7 +110,7 @@ export function GridlockBoard({
         {/* captured loops — later regions first so earlier ones paint on top,
             matching their claim priority */}
         {[...state.regions].reverse().map((region) => {
-          const fresh = region === latestRegion;
+          const fresh = captured && region === latestRegion;
           const pts = region.vertices
             .map((v) => {
               const s = toSvg(v);
@@ -136,23 +148,20 @@ export function GridlockBoard({
           </g>
         ))}
 
-        {/* chains — base line, then the freshest 1–2 segments brightened */}
+        {/* chains — older lines sit back, then each player's latest turn goes
+            over everyone's, thick and full strength */}
+        {state.chains.map((chain, player) => (
+          <polyline key={`chain-${player}`} className={styles.chain} points={path(chain)} stroke={PLAYER_COLORS[player]} />
+        ))}
         {state.chains.map((chain, player) => {
-          if (chain.length < 2) return null;
-          const color = PLAYER_COLORS[player % PLAYER_COLORS.length];
-          const points = chain.map((p) => {
-            const s = toSvg(p);
-            return `${s.x},${s.y}`;
-          });
-          const recent = chain.slice(Math.max(0, chain.length - 3)).map((p) => {
-            const s = toSvg(p);
-            return `${s.x},${s.y}`;
-          });
+          const midTurn = state.currentPlayer === player && state.turnCount === 1;
           return (
-            <g key={`chain-${player}`}>
-              <polyline className={styles.chain} points={points.join(" ")} stroke={color} />
-              <polyline className={styles.recent} points={recent.join(" ")} stroke={color} />
-            </g>
+            <polyline
+              key={`recent-${player}`}
+              className={styles.recent}
+              points={path(chain.slice(midTurn ? -2 : -3))}
+              stroke={PLAYER_COLORS[player]}
+            />
           );
         })}
 
@@ -220,15 +229,36 @@ export function GridlockBoard({
                 width={26}
                 height={26}
                 stroke={PLAYER_COLORS[state.currentPlayer % PLAYER_COLORS.length]}
-                onClick={() => onMove(move)}
+                onClick={() => onMove?.(move)}
               />
             </g>
           );
         })}
 
+        {reviewed?.better && (
+          <g data-grade="best">
+            <line
+              className={styles.better}
+              x1={toSvg(reviewed.from).x}
+              y1={toSvg(reviewed.from).y}
+              x2={toSvg(reviewed.better).x}
+              y2={toSvg(reviewed.better).y}
+            />
+            <foreignObject x={toSvg(reviewed.better).x - 10} y={toSvg(reviewed.better).y - 10} width={20} height={20}>
+              <GradeBadge grade="best" />
+            </foreignObject>
+          </g>
+        )}
+        {reviewed?.grade && (
+          <foreignObject x={toSvg(reviewed.to).x + 7} y={toSvg(reviewed.to).y - 27} width={20} height={20}>
+            <GradeBadge grade={reviewed.grade} />
+          </foreignObject>
+        )}
+
         {/* score popup floating out of the freshest capture — only when it
             actually scored something */}
-        {latestRegion &&
+        {captured &&
+          latestRegion &&
           latestValue > 0 &&
           (() => {
             const centroid = latestRegion.vertices.reduce(
