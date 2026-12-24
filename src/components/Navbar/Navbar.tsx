@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { AccountButton } from "../../account/AccountButton";
+import { FriendsButton } from "../../account/FriendsButton";
 import { GAMES_DATA } from "../../data/games";
 import { cx } from "../../lib/cx";
 import styles from "./Navbar.module.css";
@@ -31,6 +32,7 @@ export function Navbar() {
       </ul>
 
       <div className={styles.end}>
+        <FriendsButton className={styles.account} />
         <AccountButton className={styles.account} />
         <a
           href="https://www.dexo.games"

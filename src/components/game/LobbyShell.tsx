@@ -1,6 +1,8 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { GameInfo } from "../../data/games";
 import type { Difficulty } from "../../games/types";
+import { InviteFriends } from "../../account/InviteFriends";
+import { lobby, takeInvitee } from "../../account/party";
 import { useAccount } from "../../account/useAccount";
 import { getDisplayName, setDisplayName } from "../../online/firebase";
 import type { RoomHandle } from "../../online/useRoom";
@@ -32,7 +34,8 @@ interface LobbyShellProps {
   onStart: () => void;
   /** Online wiring; omit to hide the online tab's internals. */
   room: RoomHandle;
-  onCreateRoom: (displayName: string) => Promise<void>;
+  /** `forFriend`: opened to invite someone, so leave their seat free. */
+  onCreateRoom: (displayName: string, forFriend?: boolean) => Promise<void>;
   /** Pre-filled room code from a ?room= link. */
   pendingJoinCode?: string;
   onJoinRoom: (code: string, displayName: string) => Promise<void>;
@@ -67,6 +70,26 @@ export function LobbyShell({
   useEffect(() => {
     if (username && !getDisplayName()) saveName(username);
   }, [username]);
+
+  // Came here to play a friend: open a room and ask them in.
+  const invitee = useRef<string | null>(null);
+  useEffect(() => {
+    const friend = takeInvitee(game.id);
+    if (!friend || !room.configured) return;
+    invitee.current = friend;
+    onModeChange("online");
+    onCreateRoom(name || "Guest", true).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const waiting = room.room?.status === "waiting";
+  useEffect(() => {
+    lobby.leave = waiting ? room.leave : null;
+    return () => {
+      lobby.leave = null;
+      if (waiting) invitee.current = null; // only asked into the first room
+    };
+  }, [waiting, room.leave]);
 
   const shareUrl = room.code
     ? `${window.location.origin}${game.route}?room=${room.code}`
@@ -218,6 +241,9 @@ export function LobbyShell({
                 ),
               )}
             </ul>
+            {room.code && waiting && room.room.seats.length < room.room.seatTarget && (
+              <InviteFriends game={game.id} code={room.code} first={invitee.current} />
+            )}
             {!room.isHost && (
               <p className={styles.waiting}>Waiting for the host to start…</p>
             )}

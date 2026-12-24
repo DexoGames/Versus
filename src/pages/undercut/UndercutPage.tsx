@@ -138,7 +138,7 @@ export function UndercutPage() {
           onStart={startLocal}
           room={room}
           pendingJoinCode={roomParam ?? undefined}
-          onCreateRoom={async (name) => {
+          onCreateRoom={async (name, forFriend) => {
             await room.createRoom(
               "undercut",
               { playerCount, matchTarget },
@@ -147,7 +147,7 @@ export function UndercutPage() {
               undercutEngine.serialize(
                 createInitial({ playerCount, roundTarget: ROUND_TARGET, matchTarget }),
               ),
-              Math.min(cpuSeats, playerCount - 1),
+              forFriend ? 0 : Math.min(cpuSeats, playerCount - 1),
             );
           }}
           onJoinRoom={async (code, name) => {

@@ -1,0 +1,141 @@
+/* Pop-up invites */
+.invites {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 1100;
+    display: grid;
+    gap: 10px;
+    width: min(400px, calc(100vw - 24px));
+    pointer-events: none;
+}
+
+.card {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 6px 12px 16px;
+    background: var(--black-soft);
+    border: 2px solid var(--game);
+    color: var(--bone);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    line-height: 1.4;
+    animation: arrive 0.25s ease-out;
+}
+
+.card > i {
+    color: var(--game);
+    font-size: 1.15rem;
+}
+
+.card p {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.card button {
+    min-height: 44px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    border: 0;
+}
+
+.join {
+    padding: 0 18px;
+    background: var(--game);
+    color: var(--black);
+}
+
+.no {
+    width: 40px;
+    margin-left: -8px;
+    background: none;
+    color: var(--bone-dim);
+    font-size: 1.2rem !important;
+}
+
+.no:hover {
+    color: var(--bone);
+}
+
+@keyframes arrive {
+    from {
+        transform: translateY(16px);
+        opacity: 0;
+    }
+}
+
+/* Friends to invite, in a waiting room */
+.invite {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: 520px;
+}
+
+.invite button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 100%;
+    min-height: 44px;
+    padding: 5px 12px 5px 5px;
+    background: var(--black-soft);
+    border: 2px solid var(--line-on-black);
+    color: var(--bone);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+}
+
+.invite button:hover:not(:disabled) {
+    border-color: var(--accent);
+}
+
+.invite button:disabled {
+    cursor: default;
+}
+
+.invite img {
+    width: 30px;
+    height: 30px;
+}
+
+.invite span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.invite small {
+    font-size: 0.72rem;
+    color: var(--accent);
+}
+
+.invite button:disabled small {
+    color: var(--bone-dim);
+}
+
+.invite p {
+    width: 100%;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--accent);
+}
+
+@media (max-width: 640px) {
+    .invites {
+        right: 12px;
+        bottom: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card {
+        animation: none;
+    }
+}

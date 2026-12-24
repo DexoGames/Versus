@@ -1,0 +1,26 @@
+name: Keep accounts awake
+
+# Supabase pauses a free project after a week without use, which would stop
+# sign-in on every dexo.games site. This makes one harmless request a day.
+on:
+  schedule:
+    - cron: "23 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-in:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node --input-type=module -e '
+            const { url, key } = await import(process.cwd() + "/src/account/dexo-account-config.js");
+            const res = await fetch(url + "/rest/v1/rpc/awake", { method: "POST", headers: { apikey: key, "content-type": "application/json" }, body: "{}", signal: AbortSignal.timeout(60000) });
+            const body = await res.text();
+            console.log(res.status, body);
+            if (body !== "true") process.exit(1);
+          '

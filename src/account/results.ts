@@ -83,17 +83,23 @@ if (configured && url) {
     .catch(() => {});
 }
 
+export type Record3 = { win: number; loss: number; draw: number };
+
 /** Fills the account panel with wins, draws and losses for each game. */
 export async function fillRecord(box: HTMLElement): Promise<void> {
   const { rpc } = await loadAccount();
   await send(rpc).catch(() => {});
-  const record = await rpc<Partial<Record<GameId, { win: number; loss: number; draw: number }>>>(
+  const record = await rpc<Partial<Record<GameId, Record3>>>(
     "versus_record",
   ).catch(() => null);
-  if (!record) return;
-  for (const game of GAMES_DATA) {
-    const r = record[game.id as GameId];
-    if (!r) continue;
+  if (record) box.append(...recordRows(record));
+}
+
+/** One row per game played, with a bar for how it's gone. */
+export function recordRows(record: Partial<Record<GameId, Record3>>): HTMLElement[] {
+  return GAMES_DATA.flatMap((game) => {
+    const r = record[game.id];
+    if (!r) return [];
     const row = document.createElement("div");
     row.className = styles.row;
     row.style.setProperty("--game", game.accent);
@@ -112,6 +118,6 @@ export async function fillRecord(box: HTMLElement): Promise<void> {
       bar.append(piece);
     }
     row.append(name, count, bar);
-    box.append(row);
-  }
+    return [row];
+  });
 }
