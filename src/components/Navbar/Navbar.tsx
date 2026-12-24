@@ -1,4 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
+import { AccountButton } from "../../account/AccountButton";
 import { GAMES_DATA } from "../../data/games";
 import { cx } from "../../lib/cx";
 import styles from "./Navbar.module.css";
@@ -29,14 +30,17 @@ export function Navbar() {
         ))}
       </ul>
 
-      <a
-        href="https://www.dexo.games"
-        className={styles.cta}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Dexo.Games
-      </a>
+      <div className={styles.end}>
+        <AccountButton className={styles.account} />
+        <a
+          href="https://www.dexo.games"
+          className={styles.cta}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Dexo.Games
+        </a>
+      </div>
     </nav>
   );
 }

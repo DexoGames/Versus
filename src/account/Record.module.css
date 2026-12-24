@@ -1,0 +1,31 @@
+.row {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 12px;
+    margin-top: 12px;
+    font-size: 0.8rem;
+}
+
+.count {
+    justify-self: end;
+    color: var(--bone-dim);
+}
+
+.bar {
+    grid-column: 1 / -1;
+    display: flex;
+    height: 6px;
+    background: var(--line-on-black);
+}
+
+.win {
+    background: var(--game);
+}
+
+.draw {
+    background: var(--bone-dim);
+}
+
+.loss {
+    background: transparent;
+}

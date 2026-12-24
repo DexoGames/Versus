@@ -1,6 +1,7 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { GameInfo } from "../../data/games";
 import type { Difficulty } from "../../games/types";
+import { useAccount } from "../../account/useAccount";
 import { getDisplayName, setDisplayName } from "../../online/firebase";
 import type { RoomHandle } from "../../online/useRoom";
 import { Button } from "../Button/Button";
@@ -60,6 +61,12 @@ export function LobbyShell({
     setName(value);
     setDisplayName(value);
   };
+
+  // Signed-in players start with their username, but can still play as anyone.
+  const username = useAccount()?.username;
+  useEffect(() => {
+    if (username && !getDisplayName()) saveName(username);
+  }, [username]);
 
   const shareUrl = room.code
     ? `${window.location.origin}${game.route}?room=${room.code}`

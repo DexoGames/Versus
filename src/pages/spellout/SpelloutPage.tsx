@@ -231,6 +231,8 @@ function SpelloutMatch({
       overlay={
         winResult.over ? (
           <GameOverCard
+            game="spellout"
+            online={setup.online ? { code: room.code, createdAt: room.room?.createdAt } : undefined}
             winners={winResult.winners}
             seats={setup.seats}
             detail={detail}

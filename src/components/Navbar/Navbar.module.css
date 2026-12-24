@@ -63,8 +63,36 @@
     border-bottom-color: var(--link-accent, var(--accent));
 }
 
-.cta {
+.end {
     justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.account button {
+    min-height: 38px;
+    padding: 0 10px;
+    font-weight: 700;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--bone);
+    transition: color 0.15s ease;
+}
+
+.account button:hover {
+    color: var(--accent);
+}
+
+/* A chosen username keeps its own capitals. */
+.account button[data-in="yes"] {
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.cta {
     flex-shrink: 0;
     padding: 9px 16px;
     background: var(--accent);
@@ -90,8 +118,13 @@
         gap: 8px;
     }
 
-    .cta {
+    .cta,
+    .account button span {
         display: none;
+    }
+
+    .account button {
+        padding: 0 6px;
     }
 
     .gameLink {

@@ -230,6 +230,8 @@ function GridlockMatch({
       overlay={
         winResult.over ? (
           <GameOverCard
+            game="gridlock"
+            online={setup.online ? { code: room.code, createdAt: room.room?.createdAt } : undefined}
             winners={winResult.winners}
             seats={setup.seats}
             detail={WIN_REASONS[winResult.reason ?? ""] ?? undefined}

@@ -231,6 +231,7 @@ function UndercutLocalMatch({
       overlay={
         matchOver ? (
           <GameOverCard
+            game="undercut"
             winners={winResult.winners}
             seats={setup.seats}
             detail={`First to ${setup.matchTarget} round win${setup.matchTarget > 1 ? "s" : ""}`}
@@ -410,6 +411,8 @@ function UndercutOnlineMatch({
       overlay={
         matchOver ? (
           <GameOverCard
+            game="undercut"
+            online={{ code: room.code, createdAt: doc?.createdAt }}
             winners={winResult.winners}
             seats={setup.seats}
             detail={`First to ${setup.matchTarget} round win${setup.matchTarget > 1 ? "s" : ""}`}

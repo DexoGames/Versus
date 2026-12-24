@@ -1,9 +1,15 @@
+import { useEffect, useRef } from "react";
+import { recordResult } from "../../account/results";
+import type { GameId } from "../../online/roomTypes";
 import { Button } from "../Button/Button";
 import { PLAYER_COLORS, type SeatConfig } from "../../games/types";
 import { conjugate } from "../../lib/grammar";
 import styles from "./GameOverCard.module.css";
 
 interface GameOverCardProps {
+  game: GameId;
+  /** The room for online games, so a reload can't count the same game twice. */
+  online?: { code: string | null; createdAt?: number };
   winners: number[];
   seats: SeatConfig[];
   /** Extra flavour line, e.g. Spellout's "BRINE would've worked". */
@@ -14,12 +20,22 @@ interface GameOverCardProps {
 }
 
 export function GameOverCard({
+  game,
+  online,
   winners,
   seats,
   detail,
   onRematch,
   onBackToLobby,
 }: GameOverCardProps) {
+  const recorded = useRef(false);
+  useEffect(() => {
+    if (recorded.current) return;
+    recorded.current = true;
+    recordResult({ game, winners, seats, online });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // A subset of players sharing the win (3p Spellout dead letter, shared
   // frozen Gridlock) reads as a joint win, not a draw.
   const isDraw = winners.length === 0 || winners.length === seats.length;
