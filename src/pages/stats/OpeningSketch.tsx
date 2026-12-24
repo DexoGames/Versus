@@ -10,7 +10,7 @@ const LINES: Record<ArchetypeKey, string> = {
   cell: "0,0 1,0 1,1 0,1 0,0",
   bastion: "0,0 2,0 2,2 0,2 0,0",
   gallery: "0,0 3,0 3,1 0,1 0,0",
-  ell: "0,0 3,0 3,1 1,1 1,3 0,3 0,0",
+  ell: "0,0 2,0 2,1 1,1 1,2 0,2 0,0",
 };
 const DOTS = [0, 1, 2, 3, 4, 5];
 
