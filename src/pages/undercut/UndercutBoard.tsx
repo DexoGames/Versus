@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PLAYER_COLORS, type SeatConfig } from "../../games/types";
 import { BID_MAX } from "../../games/undercut/engine";
 import type { RoundRecord, UndercutState } from "../../games/undercut/types";
@@ -27,14 +27,10 @@ interface UndercutBoardProps {
   onMatchOver?: () => void;
 }
 
-interface RevealStep {
-  /** Bid value holding the crown after this step. */
-  crown: number;
-  kind: "lead" | "safe" | "steal" | "result";
-  label: string;
-}
-
-const STEP_MS = 520;
+/** A new hand's tokens slide to their numbers, then the winner shows. */
+const REVEAL_MS = 600;
+/** The whole hand, including time to read who won it. */
+const HAND_MS = 1700;
 /** Round-banner timing: how long after the reveal it appears, and how long it holds. */
 const BANNER_DELAY = 300;
 const BANNER_HOLD = 2600;
@@ -44,58 +40,6 @@ const axisPos = (value: number) => ((value - 1) / (BID_MAX - 1)) * 100;
 /** Where a token sits above the axis line, and how far each stacked tie lifts. */
 const TOKEN_BASE = 34;
 const TOKEN_STEP = 38;
-
-/**
- * The reveal narrates the rule the way it plays: the highest bid leads, and a
- * lower bid steals the crown only by dropping MORE than 1 below the bid above
- * it. Walking the distinct values downward reproduces resolveRound exactly.
- */
-function buildRevealSteps(hand: RoundRecord, seats: SeatConfig[]): RevealStep[] {
-  const values = [...new Set(hand.bids)].sort((a, b) => b - a);
-  const nameAt = (v: number) =>
-    hand.bids
-      .map((b, i) => (b === v ? (seats[i]?.name ?? `P${i + 1}`) : null))
-      .filter(Boolean)
-      .join(" & ");
-  /** "Bob leads", but "You lead" and "Bob & Sam lead". */
-  const act = (v: number, verb: string) =>
-    hand.bids.filter((b) => b === v).length > 1 ? `${nameAt(v)} ${verb}` : conjugate(nameAt(v), verb);
-
-  const steps: RevealStep[] = [];
-  let crown = values[0];
-  steps.push({
-    crown,
-    kind: "lead",
-    label: `${crown} is the highest — ${act(crown, "lead")}`,
-  });
-  for (let i = 1; i < values.length; i++) {
-    const v = values[i];
-    const gap = values[i - 1] - v;
-    if (gap > 1) {
-      crown = v;
-      steps.push({
-        crown,
-        kind: "steal",
-        label: `UNDERCUT! ${act(v, "duck")} ${gap} below to steal it`,
-      });
-    } else {
-      steps.push({
-        crown,
-        kind: "safe",
-        label: `${v} is only 1 under — too close to undercut`,
-      });
-    }
-  }
-  steps.push({
-    crown: hand.winningNumber,
-    kind: "result",
-    label:
-      hand.winner >= 0
-        ? `${conjugate(seats[hand.winner]?.name ?? "Player", "bank")} ${hand.winningNumber} point${hand.winningNumber > 1 ? "s" : ""}`
-        : `Tie at ${hand.winningNumber} — nobody scores`,
-  });
-  return steps;
-}
 
 /** Which round, and which turn within it, is being played (or just ended it). */
 function position(state: UndercutState): { round: number; turn: number } {
@@ -121,33 +65,16 @@ export function UndercutBoard({
   const lastHand: RoundRecord | null =
     state.history.length > 0 ? state.history[state.history.length - 1] : null;
 
-  const steps = useMemo(
-    () => (lastHand ? buildRevealSteps(lastHand, seats) : []),
-    [lastHand, seats],
-  );
-
-  // Step the reveal narration forward each time a hand lands. A hand that was
+  // Hold back the winner for a beat each time a hand lands. A hand that was
   // already settled when the board opened doesn't replay.
   const handCount = state.history.length;
-  const [reveal, setReveal] = useState({ hand: handCount, idx: Infinity });
-  const stepIdx = Math.min(reveal.hand === handCount ? reveal.idx : 0, steps.length - 1);
+  const [revealedHand, setRevealedHand] = useState(handCount);
+  const revealed = revealedHand === handCount;
   useEffect(() => {
-    if (reveal.hand === handCount) return;
-    setReveal({ hand: handCount, idx: 0 });
-  }, [reveal.hand, handCount]);
-  useEffect(() => {
-    if (reveal.hand !== handCount || reveal.idx >= steps.length - 1) return;
-    const t = setTimeout(
-      () => setReveal((r) => (r.hand === handCount ? { ...r, idx: r.idx + 1 } : r)),
-      STEP_MS,
-    );
+    if (revealed) return;
+    const t = setTimeout(() => setRevealedHand(handCount), REVEAL_MS);
     return () => clearTimeout(t);
-  }, [reveal, handCount, steps.length]);
-
-  const step = steps.length > 0 ? steps[stepIdx] : null;
-  const revealDone = step?.kind === "result";
-  const drawHand = revealDone && lastHand !== null && lastHand.winner === -1;
-  const revealMs = steps.length * STEP_MS;
+  }, [revealed, handCount]);
 
   // Hands whose reveal (and any round banner) has finished playing. While the
   // live history runs ahead of this the board is "busy": the pad is withheld
@@ -158,20 +85,24 @@ export function UndercutBoard({
   const busy = state.history.length > animatedHands;
 
   // Between reveals the board is either asking for a number or waiting on the
-  // others. Waiting clears the last result off the line: it shows this turn.
-  // So does a new round, where the last result no longer limits the next pick.
+  // others. While waiting, my new number is on the line and everyone else's
+  // last one stays as a ghost. A new round starts with an empty line, since the
+  // last result no longer limits the next pick.
   const waiting = !state.over && !busy && !gate && padRange === null;
   const picking = !state.over && !busy && !waiting;
   const newRound = picking && position(state).turn === 1;
   const shownHand = waiting || newRound ? null : lastHand;
   const waitingFor = seats.filter((_, i) => !lockedSeats[i]).map((s) => s.name);
   const tokens = seats.flatMap((seat, i) => {
-    const value = shownHand ? shownHand.bids[i] : myBid?.seat === i ? myBid.bid : null;
-    return value == null ? [] : [{ seat, i, value }];
+    const mine = !shownHand && myBid?.seat === i;
+    const value = shownHand ? shownHand.bids[i] : mine ? myBid.bid : state.lastBids[i];
+    return value ? [{ seat, i, value, ghost: !shownHand && !mine }] : [];
   });
+  const won = revealed && shownHand && shownHand.winner >= 0 ? shownHand : null;
+  const tied = revealed && shownHand?.winner === -1;
 
   // The standings lag the reveal: scores, pips and the round reset only move
-  // after the hand has finished animating. A round-winning hand therefore
+  // once the winner shows. A round-winning hand therefore
   // shows its climb to the target and gets announced before the next round
   // zeroes everything out.
   const [disp, setDisp] = useState(() => ({
@@ -197,12 +128,11 @@ export function UndercutBoard({
     if (roundClosed) {
       // Show the climactic final points (pre-reset) and the freshly-won pip…
       const finalPoints = state.rounds[state.rounds.length - 1].points;
-      at(revealMs, () =>
-        setDisp((d) => ({ ...d, scores: finalPoints.slice(), roundWins: state.roundWins.slice() })),
-      );
+      at(REVEAL_MS, () => setDisp((d) => ({ ...d, scores: finalPoints.slice() })));
+      at(HAND_MS, () => setDisp((d) => ({ ...d, roundWins: state.roundWins.slice() })));
       // …then, once the winner banner has come and gone, zero out for the next
       // round (unless the match just ended) and release the board.
-      at(revealMs + POST_ROUND_MS, () => {
+      at(HAND_MS + POST_ROUND_MS, () => {
         if (!state.over) {
           setDisp({
           scores: state.scores.slice(),
@@ -213,7 +143,8 @@ export function UndercutBoard({
         setAnimatedHands(settled);
       });
     } else {
-      at(revealMs, () => {
+      at(REVEAL_MS, () => setDisp((d) => ({ ...d, scores: state.scores.slice() })));
+      at(HAND_MS, () => {
         setDisp({
           scores: state.scores.slice(),
           roundWins: state.roundWins.slice(),
@@ -229,14 +160,14 @@ export function UndercutBoard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.history.length]);
 
-  // Round banner: fires once the reveal narration has finished.
+  // Round banner: fires once the hand has finished.
   const [banner, setBanner] = useState<{ round: number; winner: number } | null>(null);
   const prevRounds = useRef(state.rounds.length);
   useEffect(() => {
     if (state.rounds.length > prevRounds.current) {
       prevRounds.current = state.rounds.length;
       const result = state.rounds[state.rounds.length - 1];
-      const revealTime = revealMs + BANNER_DELAY;
+      const revealTime = HAND_MS + BANNER_DELAY;
       const show = setTimeout(
         () => setBanner({ round: state.rounds.length, winner: result.winner }),
         revealTime,
@@ -253,7 +184,7 @@ export function UndercutBoard({
 
   // The game-over card waits for the board to settle. On the match-winning hand
   // that means after the reveal and the round banner (busy clears at
-  // revealMs + POST_ROUND_MS); on a mid-game reconnect to a finished match it
+  // HAND_MS + POST_ROUND_MS); on a mid-game reconnect to a finished match it
   // fires straight away, since busy seeds false.
   useEffect(() => {
     if (state.over && !busy) onMatchOver?.();
@@ -312,17 +243,13 @@ export function UndercutBoard({
         </div>
       </div>
 
-      {/* one number line: the last turn's result, or this turn's locked number */}
+      {/* one number line: the last turn's result, or this turn's locked number
+          among the others' last ones */}
       {(shownHand || waiting) && (
         <div className={cx(styles.reveal, picking && styles.revealDim)}>
           <div className={styles.axis}>
-            {/* The crown only appears on the number that actually wins — never
-                on a leader who gets undercut, and never on a tie (nobody wins). */}
-            {step && shownHand && shownHand.winner >= 0 && step.crown === shownHand.winningNumber && (
-              <div
-                className={styles.crown}
-                style={{ left: `${axisPos(step.crown)}%` }}
-              >
+            {won && (
+              <div className={styles.crown} style={{ left: `${axisPos(won.winningNumber)}%` }}>
                 <i className="fas fa-crown"></i>
               </div>
             )}
@@ -331,7 +258,7 @@ export function UndercutBoard({
                 still while tokens slide between hands */}
             {Array.from({ length: BID_MAX }, (_, i) => {
               const value = i + 1;
-              const used = tokens.some((t) => t.value === value);
+              const used = tokens.some((t) => t.value === value && !t.ghost);
               return (
                 <span
                   key={value}
@@ -345,40 +272,39 @@ export function UndercutBoard({
             {/* one token per seat, placed by its bid — when a new hand lands the
                 same token slides to its new number instead of the whole line
                 fading out and back in */}
-            {tokens.map(({ seat, i: seatIdx, value }) => {
-              const stackIdx = tokens.filter((t) => t.i < seatIdx && t.value === value).length;
+            {tokens.map(({ seat, i: seatIdx, value, ghost }) => {
+              // ties stack by seat, with ghosts on top of this turn's number
+              const stackIdx = tokens.filter(
+                (t) => t.value === value && (t.ghost === ghost ? t.i < seatIdx : ghost),
+              ).length;
               return (
                 <span
                   key={seatIdx}
                   className={cx(
                     styles.token,
-                    shownHand && revealDone && shownHand.winner === seatIdx && styles.tokenWinner,
-                    shownHand && drawHand && value === shownHand.winningNumber && styles.tokenDraw,
+                    ghost && styles.tokenGhost,
+                    won?.winner === seatIdx && styles.tokenWinner,
+                    tied && value === shownHand?.winningNumber && styles.tokenDraw,
                   )}
                   style={{
                     left: `${axisPos(value)}%`,
                     bottom: `${TOKEN_BASE + stackIdx * TOKEN_STEP}px`,
                     ["--pc" as string]: PLAYER_COLORS[seatIdx],
                   }}
-                  title={seat.name}
+                  title={ghost ? `${seat.name} last turn` : seat.name}
                 >
                   {value}
                 </span>
               );
             })}
           </div>
-          {step && shownHand && (
-            <p
-              key={stepIdx}
-              className={cx(
-                styles.stepLabel,
-                step.kind === "steal" && styles.stepSteal,
-                step.kind === "result" && styles.stepResult,
-              )}
-            >
-              {picking ? `Last turn: ${step.label}` : step.label}
-            </p>
-          )}
+          <p
+            className={styles.result}
+            style={won ? { ["--pc" as string]: PLAYER_COLORS[won.winner] } : undefined}
+          >
+            {won && `${seats[won.winner]?.name ?? "Player"} +${won.winningNumber}`}
+            {tied && "Tie"}
+          </p>
         </div>
       )}
 

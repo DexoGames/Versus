@@ -135,9 +135,8 @@
     opacity: 0.4;
 }
 
-.revealDim .stepLabel {
-    font-weight: 400;
-    color: var(--bone-dim);
+.revealDim .result {
+    opacity: 0.5;
 }
 
 @keyframes revealIn {
@@ -182,18 +181,27 @@
         left 0.5s cubic-bezier(0.2, 1, 0.3, 1),
         bottom 0.35s cubic-bezier(0.2, 1, 0.3, 1),
         background 0.3s ease,
-        color 0.3s ease;
+        color 0.3s ease,
+        opacity 0.3s ease;
 }
 
 @keyframes tokenDrop {
     from { transform: translateX(-50%) translateY(-14px); opacity: 0; }
-    to { transform: translateX(-50%) translateY(0); opacity: 1; }
+}
+
+/* last turn's number, until this turn's is revealed */
+.tokenGhost {
+    border-style: dashed;
+    opacity: 0.4;
 }
 
 .tokenWinner {
     background: var(--pc);
     color: var(--black);
-    animation: tokenSlam 0.3s cubic-bezier(0.2, 1.4, 0.4, 1);
+    /* tokenDrop stays listed so it doesn't replay when the win clears */
+    animation:
+        tokenDrop 0.28s cubic-bezier(0.2, 1.3, 0.4, 1) backwards,
+        tokenSlam 0.3s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
 
 @keyframes tokenSlam {
@@ -240,36 +248,15 @@
     100% { transform: translateX(-50%) translateY(0) scale(1); }
 }
 
-.stepLabel {
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    text-align: center;
-    color: var(--bone);
+/* who took the hand; keeps its height while empty so nothing jumps */
+.result {
     min-height: 1.4em;
-    animation: stepIn 0.25s ease;
-}
-
-@keyframes stepIn {
-    from { opacity: 0; transform: translateY(4px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-.stepSteal {
-    font-weight: 700;
-    color: var(--accent);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    animation: stealFlash 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
-}
-
-@keyframes stealFlash {
-    0% { transform: scale(0.7); opacity: 0; }
-    45% { transform: scale(1.15); opacity: 1; }
-    100% { transform: scale(1); }
-}
-
-.stepResult {
-    font-weight: 700;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    line-height: 1.4;
+    text-align: center;
+    color: var(--pc, var(--gold));
+    transition: opacity 0.4s ease;
 }
 
 /* ---- bidding ---- */
