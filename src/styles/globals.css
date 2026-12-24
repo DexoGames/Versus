@@ -95,6 +95,7 @@
     --dx-accent: var(--orange);
     --dx-bad: #ff7a6b;
     --dx-radius: 0px;
+    --dx-pic: 0px;
     --dx-border: 2px solid var(--orange);
     --dx-font: var(--font-mono);
     --dx-head: 400 1.5rem/1.15 var(--font-display);
