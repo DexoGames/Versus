@@ -9,8 +9,6 @@ import type { GridlockState, Point } from "./types";
  * but the fourth is where games really part ways: each family has one sound
  * main line, which has the plain name, and the rest are weaker sidelines. The
  * fifth only matters when it turns for home to fence off a shape.
- *
- * Scoped to 6×6 two-player.
  */
 
 export type ArchetypeKey =
@@ -23,7 +21,7 @@ export type ArchetypeKey =
   | "gallery"
   | "ell";
 
-const FAMILY_NAMES: Record<ArchetypeKey, string> = {
+export const FAMILY_NAMES: Record<ArchetypeKey, string> = {
   slough: "Slough",
   wing: "Wing",
   staircase: "Staircase",
@@ -33,8 +31,6 @@ const FAMILY_NAMES: Record<ArchetypeKey, string> = {
   gallery: "The Gallery",
   ell: "The Ell",
 };
-
-export const openingName = (key: ArchetypeKey) => FAMILY_NAMES[key];
 
 /**
  * Every line by its first edges: F along the first wall, U away from it, B and
@@ -63,14 +59,8 @@ const LINES: Record<string, { key: ArchetypeKey; name: string }> = {
   FFUBU: { key: "ell", name: "The Ell" },
 };
 
-/** Each family's one sound line, by its first three edges. */
-const MAIN_LINES: Record<string, string> = {
-  FFF: "FFFU",
-  FFU: "FFUU",
-  FUF: "FUFU",
-  FUU: "FUUF",
-  FUB: "FUBD",
-};
+/** Each family's one sound line. */
+const MAIN_LINES = ["FFFU", "FFUU", "FUFU", "FUUF", "FUBD"];
 
 const OPENING_EDGES = 5;
 
@@ -80,7 +70,6 @@ export interface PlayerOpening {
 }
 
 export interface OpeningResult {
-  book: string;
   players: [PlayerOpening, PlayerOpening];
 }
 
@@ -115,31 +104,8 @@ function classify(chain: Point[]): PlayerOpening | null {
 export function bookMove(chain: Point[], edge: number): "main" | "sideline" | null {
   if (edge > 4) return null;
   const line = encode(chain, edge);
-  if (Object.values(MAIN_LINES).some((main) => main.startsWith(line))) return "main";
+  if (MAIN_LINES.some((main) => main.startsWith(line))) return "main";
   return edge === 4 && LINES[line] ? "sideline" : null;
-}
-
-/** Names for when both players strike out instead of fencing. */
-const MATCHUPS: Record<string, string> = {
-  "pincer|pincer": "The Collision",
-  "pincer|slough": "Slough Gambit",
-  "pincer|staircase": "The Auger",
-  "pincer|wing": "Wing Pincer",
-  "slough|slough": "Slough",
-  "slough|staircase": "Slough, Staircase Variation",
-  "slough|wing": "Flanked Slough",
-  "staircase|staircase": "The Weave",
-  "staircase|wing": "Winged Staircase",
-  "wing|wing": "Double Wing",
-};
-
-function bookName(a: ArchetypeKey, b: ArchetypeKey, sameCorner: boolean): string {
-  const matchup = MATCHUPS[[a, b].sort().join("|")];
-  // Accepted: both set off toward the same empty corner, so they meet early.
-  // Declined: they set off along opposite walls.
-  if (matchup) return `${matchup} ${sameCorner ? "Accepted" : "Declined"}`;
-  if (a === b) return `${FAMILY_NAMES[a].replace("The ", "")} Mirror`;
-  return `${FAMILY_NAMES[a]} vs ${FAMILY_NAMES[b]}`;
 }
 
 /** Both players' openings, or null until each has drawn five edges. */
@@ -151,8 +117,5 @@ export function identifyOpening(state: GridlockState): OpeningResult | null {
   const p0 = classify(c0);
   const p1 = classify(c1);
   if (!p0 || !p1) return null;
-  return {
-    book: bookName(p0.key, p1.key, firstAxis(c0) !== firstAxis(c1)),
-    players: [p0, p1],
-  };
+  return { players: [p0, p1] };
 }

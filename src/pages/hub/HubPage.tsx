@@ -63,8 +63,7 @@ export function HubPage() {
     <>
       <Navbar />
       <main className={styles.main}>
-        {/* No hero — the navbar already says who we are; the games ARE the page. */}
-        <section className={styles.gamesSection} id="games">
+        <section className={styles.gamesSection}>
           <div className={styles.grid}>
             {GAMES_DATA.map((game, i) => (
               <Link

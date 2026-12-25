@@ -9,34 +9,6 @@ import type { GridlockMove, GridlockState, Point } from "./types";
 
 export { createInitialState as createInitialGridlock };
 
-function simToState(
-  state: GridlockState,
-  simResult: ReturnType<typeof buildSim>,
-  capturedLoop: Point[] | null,
-  mover: number,
-): GridlockState {
-  return {
-    config: state.config,
-    chains: simResult.chains.map((c) => c.map((p) => ({ x: p.x, y: p.y }))),
-    regions: capturedLoop
-      ? [
-          ...state.regions,
-          {
-            id: state.regions.length,
-            player: mover,
-            vertices: capturedLoop.map((p) => ({ x: p.x, y: p.y })),
-          },
-        ]
-      : state.regions,
-    scores: simResult.scores.slice(),
-    currentPlayer: simResult.currentPlayer,
-    turnCount: simResult.turnCount,
-    over: simResult.over,
-    winners: simResult.winners.slice(),
-    winReason: simResult.winReason,
-  };
-}
-
 function getLegalMoves(state: GridlockState, player: number): Point[] {
   if (state.over) return [];
   return movesForPlayer(buildSim(state), player);
@@ -56,7 +28,19 @@ export const gridlockEngine: GameEngine<GridlockState, GridlockMove> = {
     }
     const mover = sim.currentPlayer;
     const undo = applySimMove(sim, move);
-    return simToState(state, sim, undo.areaVertices, mover);
+    return {
+      config: state.config,
+      chains: sim.chains,
+      regions: undo.areaVertices
+        ? [...state.regions, { id: state.regions.length, player: mover, vertices: undo.areaVertices }]
+        : state.regions,
+      scores: sim.scores,
+      currentPlayer: sim.currentPlayer,
+      turnCount: sim.turnCount,
+      over: sim.over,
+      winners: sim.winners,
+      winReason: sim.winReason,
+    };
   },
 
   checkWinner(state): WinResult {
@@ -65,7 +49,7 @@ export const gridlockEngine: GameEngine<GridlockState, GridlockMove> = {
   },
 
   // Firestore rejects nested arrays, so chains (Point[][]) travel as
-  // [{ points: Point[] }]. deserialize also accepts the raw nested form.
+  // [{ points: Point[] }].
   serialize: (state) =>
     ({
       ...state,
@@ -73,11 +57,8 @@ export const gridlockEngine: GameEngine<GridlockState, GridlockMove> = {
     }) as unknown as Json,
   deserialize: (json) => {
     const raw = json as unknown as Omit<GridlockState, "chains"> & {
-      chains: (Point[] | { points: Point[] })[];
+      chains: { points: Point[] }[];
     };
-    return {
-      ...raw,
-      chains: raw.chains.map((c) => (Array.isArray(c) ? c : c.points)),
-    } as GridlockState;
+    return { ...raw, chains: raw.chains.map((c) => c.points) };
   },
 };

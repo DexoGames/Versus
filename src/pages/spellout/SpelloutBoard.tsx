@@ -18,6 +18,9 @@ export function SpelloutBoard({ state, remaining, canPlay, onPlay }: SpelloutBoa
   useEffect(() => {
     if (!canPlay) return;
     const handler = (e: KeyboardEvent) => {
+      // Shortcuts, and typing in a field or the account dialog, aren't moves.
+      if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector("dialog[open]")) return;
+      if (e.target instanceof Element && e.target.closest("input, textarea, select")) return;
       const letter = e.key.toLowerCase();
       if (letter.length === 1 && letter >= "a" && letter <= "z") {
         onPlay(letter);

@@ -11,12 +11,7 @@ export function useOpening(state: GridlockState): OpeningResult | null {
   return locked.current;
 }
 
-/**
- * A quiet one-line opening read for 6×6 two-player Gridlock, sized for the
- * status row above the board. Renders nothing (the row's space is already
- * reserved) until the opening is identifiable — no book title, no placeholder
- * text.
- */
+/** A quiet one-line opening read for 6×6 two-player Gridlock, sized for the status row. */
 export function OpeningBanner({
   opening,
   seats,

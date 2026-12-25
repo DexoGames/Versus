@@ -133,7 +133,7 @@ function expertEvaluate(
 function chooseExpert(dict: Dictionary, fragment: string): string {
   const maxDepth = fragment.length < 1 ? 4 : 12;
   const memo = new Map<string, number>();
-  let bestLetter: string | null = null;
+  let bestLetter = "a";
   let bestScore = -Infinity;
   for (const { letter } of dict.letterCounts(fragment)) {
     const score =
@@ -144,9 +144,7 @@ function chooseExpert(dict: Dictionary, fragment: string): string {
       bestLetter = letter;
     }
   }
-  // Only dead letters available would mean the fragment itself is dead —
-  // can't happen mid-game, but fall back safely.
-  return bestLetter ?? "a";
+  return bestLetter;
 }
 
 export function chooseSpelloutLetter(

@@ -22,6 +22,8 @@ interface GameOverCardProps {
   /** Opens a review of the game, where there is one. */
   onReview?: () => void;
   onBackToLobby: () => void;
+  /** Records the game without showing the card yet. */
+  hidden?: boolean;
 }
 
 export function GameOverCard({
@@ -34,6 +36,7 @@ export function GameOverCard({
   onRematch,
   onReview,
   onBackToLobby,
+  hidden,
 }: GameOverCardProps) {
   const recorded = useRef(false);
   useEffect(() => {
@@ -43,18 +46,20 @@ export function GameOverCard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  if (hidden) return null;
+
   // A subset of players sharing the win (3p Spellout dead letter, shared
   // frozen Gridlock) reads as a joint win, not a draw.
   const isDraw = winners.length === 0 || winners.length === seats.length;
   const title =
     winners.length === 1
-      ? `${conjugate(seats[winners[0]]?.name ?? "Player", "win")}!`
+      ? `${conjugate(seats[winners[0]].name, "win")}!`
       : isDraw
         ? "Draw!"
-        : `${winners.map((w) => seats[w]?.name ?? "Player").join(" & ")} win!`;
+        : `${winners.map((w) => seats[w].name).join(" & ")} win!`;
   const color =
     winners.length === 1
-      ? PLAYER_COLORS[winners[0] % PLAYER_COLORS.length]
+      ? PLAYER_COLORS[winners[0]]
       : "var(--gold)";
 
   return (

@@ -4,7 +4,7 @@ import { GAMES_DATA } from "../../data/games";
 import { chooseUndercutBid } from "../../games/undercut/ai";
 import { bidRange, createInitial, undercutEngine } from "../../games/undercut/engine";
 import type { UndercutState } from "../../games/undercut/types";
-import { difficultyInfo, type Difficulty, type Json, type SeatConfig } from "../../games/types";
+import { localSeats, type Difficulty, type Json, type SeatConfig } from "../../games/types";
 import { undercutDetails } from "../../account/details";
 import { useMatch } from "../../hooks/useMatch";
 import { hashBid, matchSeats, randomSalt } from "../../online/roomTypes";
@@ -27,7 +27,7 @@ interface MatchSetup {
 }
 
 export function UndercutPage() {
-  const room = useRoom();
+  const room = useRoom("undercut");
   const roomParam = useRoomLink(room);
 
   const [mode, setMode] = useState<LobbyMode>(roomParam ? "online" : "cpu");
@@ -57,22 +57,7 @@ export function UndercutPage() {
   };
 
   const startLocal = () => {
-    const seats: SeatConfig[] = [];
-    if (mode === "cpu") {
-      const info = difficultyInfo(difficulty);
-      seats.push({ kind: "human", name: "You" });
-      for (let i = 1; i < playerCount; i++) {
-        seats.push({
-          kind: "cpu",
-          name: playerCount > 2 ? `${info.persona} ${i}` : info.persona,
-          difficulty,
-        });
-      }
-    } else {
-      for (let i = 0; i < playerCount; i++) {
-        seats.push({ kind: "human", name: `Player ${i + 1}` });
-      }
-    }
+    const seats = localSeats(mode, difficulty, playerCount);
     setSetup({ seats, matchTarget, online: false });
     setMatchKey((k) => k + 1);
   };
@@ -122,7 +107,6 @@ export function UndercutPage() {
       {!setup ? (
         <LobbyShell
           game={GAME}
-          modes={["cpu", "hotseat", "online"]}
           mode={mode}
           onModeChange={setMode}
           difficulty={difficulty}
@@ -142,20 +126,13 @@ export function UndercutPage() {
               forFriend ? 0 : Math.min(cpuSeats, playerCount - 1),
             );
           }}
-          onJoinRoom={room.joinRoom}
-          onStartOnline={async () => {
-            await room.startGame();
-          }}
         />
       ) : setup.online ? (
         <UndercutOnlineMatch
           key={matchKey}
           setup={setup}
           room={room}
-          onExit={() => {
-            room.leave();
-            setSetup(null);
-          }}
+          onExit={exitMatch}
         />
       ) : (
         <UndercutLocalMatch
@@ -191,8 +168,7 @@ function UndercutLocalMatch({
       matchTarget: setup.matchTarget,
     }),
     seats: setup.seats,
-    chooseCpuMove: (state, player, difficulty) =>
-      chooseUndercutBid(state, player, difficulty),
+    chooseCpuMove: chooseUndercutBid,
     // Bids should land close together so the hand feels simultaneous.
     cpuDelay: () => 250 + Math.random() * 400,
   });
@@ -219,8 +195,9 @@ function UndercutLocalMatch({
   return (
     <MatchLayout
       overlay={
-        matchOver ? (
+        winResult.over ? (
           <GameOverCard
+            hidden={!matchOver}
             game="undercut"
             details={(me) => undercutDetails(state, me)}
             winners={winResult.winners}
@@ -290,13 +267,7 @@ function UndercutOnlineMatch({
   onExit: () => void;
 }) {
   const [state, setState] = useState<UndercutState>(() =>
-    room.room?.state
-      ? undercutEngine.deserialize(room.room.state as Json)
-      : createInitial({
-          playerCount: setup.seats.length,
-          roundTarget: ROUND_TARGET,
-          matchTarget: setup.matchTarget,
-        }),
+    undercutEngine.deserialize(room.room!.state!),
   );
   const [verifyError, setVerifyError] = useState<string | null>(null);
   const store = useRef(secretStore(room.code)).current;
@@ -400,8 +371,9 @@ function UndercutOnlineMatch({
     <MatchLayout
       status={verifyError ?? connectionStatus(room) ?? undefined}
       overlay={
-        matchOver ? (
+        winResult.over ? (
           <GameOverCard
+            hidden={!matchOver}
             game="undercut"
             details={(me) => undercutDetails(state, me)}
             online={{ code: room.code, createdAt: doc?.createdAt }}

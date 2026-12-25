@@ -14,9 +14,7 @@ const CSP =
   "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; " +
   "font-src 'self' https://cdnjs.cloudflare.com; " +
   "img-src 'self' data: https:; " +
-  "connect-src 'self' https://*.googleapis.com https://firestore.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com" +
-  (accountsUrl ? ` ${accountsUrl}` : "") +
-  ";";
+  `connect-src 'self' https://*.googleapis.com ${accountsUrl};`;
 
 function injectCspOnBuild(): Plugin {
   return {

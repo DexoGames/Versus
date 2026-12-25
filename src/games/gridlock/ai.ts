@@ -26,14 +26,7 @@ import type { GridlockState, Point } from "./types";
 
 const NODE_BUDGET = 350_000;
 
-function difficultyToDepth(difficulty: Difficulty): number {
-  switch (difficulty) {
-    case 1: return 4;
-    case 2: return 6;
-    case 3: return 10;
-    case 4: return 14;
-  }
-}
+const DEPTH: Record<Difficulty, number> = { 1: 4, 2: 6, 3: 10, 4: 14 };
 
 interface SearchCtx {
   sim: Sim;
@@ -71,9 +64,6 @@ function search(ctx: SearchCtx, depth: number, alpha: number, beta: number): num
 
   const maximizing = sim.currentPlayer === ctx.aiPlayer;
   const moves = movesForPlayer(sim, sim.currentPlayer);
-  // applySimMove's advance guarantees the current player can move while the
-  // game is live, so an empty list here can't happen; guard anyway.
-  if (moves.length === 0) return evaluate(ctx);
 
   let best = maximizing ? -Infinity : Infinity;
   for (const move of moves) {
@@ -100,7 +90,7 @@ export function chooseGridlockMove(
   difficulty: Difficulty,
 ): Point {
   const sim = buildSim(state);
-  const baseDepth = difficultyToDepth(difficulty);
+  const baseDepth = DEPTH[difficulty];
   const randomRange = (64 - Math.pow(difficulty, 3)) * 0.1 + 0.02;
 
   const moves = movesForPlayer(sim, player);

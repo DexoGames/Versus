@@ -6,6 +6,24 @@ import { configured } from "./dexo-account-config.js";
 /** Loads the shared sign-in module (built in the Accounts project) on its own, after the page. */
 export const loadAccount = () => import("./dexo-account.js");
 
+/** Hands the sign-in module to `mount` once it loads; what that returns undoes it. */
+export function useAccountModule(mount: (m: Awaited<ReturnType<typeof loadAccount>>) => () => void): void {
+  useEffect(() => {
+    let off = () => {};
+    let gone = false;
+    void loadAccount()
+      .then((m) => {
+        if (!gone) off = mount(m);
+      })
+      .catch(() => {});
+    return () => {
+      gone = true;
+      off();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+}
+
 /** Accounts slower than this to load are treated as signed out until they arrive. */
 const GIVE_UP_MS = 4000;
 
@@ -64,12 +82,9 @@ export function identityOf(player: Player | null): Identity {
 export function whoAmI(): Promise<Identity> {
   return new Promise((resolve) => {
     let stop = () => {};
-    let done = false;
     stop = followAccount((player) => {
-      done = true;
       resolve(identityOf(player));
       stop();
     });
-    if (done) stop(); // answered before there was anything to stop
   });
 }

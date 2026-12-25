@@ -4,7 +4,7 @@ import { GAMES_DATA } from "../../data/games";
 import { chooseGridlockMove } from "../../games/gridlock/ai";
 import { createInitialGridlock, gridlockEngine } from "../../games/gridlock/engine";
 import type { GridlockState, Point } from "../../games/gridlock/types";
-import { difficultyInfo, type Difficulty, type Json, type SeatConfig } from "../../games/types";
+import { localSeats, type Difficulty, type SeatConfig } from "../../games/types";
 import { gridlockDetails } from "../../account/details";
 import { useMatch } from "../../hooks/useMatch";
 import { matchSeats } from "../../online/roomTypes";
@@ -35,7 +35,7 @@ interface MatchSetup {
 }
 
 export function GridlockPage() {
-  const room = useRoom();
+  const room = useRoom("gridlock");
   const roomParam = useRoomLink(room);
 
   const [mode, setMode] = useState<LobbyMode>(roomParam ? "online" : "cpu");
@@ -53,12 +53,7 @@ export function GridlockPage() {
     const seats = matchSeats(doc, room.mySeat);
     setSetup({
       seats,
-      initialState: doc.state
-        ? gridlockEngine.deserialize(doc.state as Json)
-        : createInitialGridlock(
-            (doc.config.gridSize as number) ?? 6,
-            seats.length,
-          ),
+      initialState: gridlockEngine.deserialize(doc.state!),
       online: true,
     });
     setMatchKey((k) => k + 1);
@@ -71,22 +66,7 @@ export function GridlockPage() {
   };
 
   const startLocal = () => {
-    const seats: SeatConfig[] = [];
-    if (mode === "cpu") {
-      seats.push({ kind: "human", name: "You" });
-      const info = difficultyInfo(difficulty);
-      for (let i = 1; i < playerCount; i++) {
-        seats.push({
-          kind: "cpu",
-          name: playerCount > 2 ? `${info.persona} ${i}` : info.persona,
-          difficulty,
-        });
-      }
-    } else {
-      for (let i = 0; i < playerCount; i++) {
-        seats.push({ kind: "human", name: `Player ${i + 1}` });
-      }
-    }
+    const seats = localSeats(mode, difficulty, playerCount);
     setSetup({
       seats,
       initialState: createInitialGridlock(gridSize, playerCount),
@@ -124,7 +104,6 @@ export function GridlockPage() {
       {!setup ? (
         <LobbyShell
           game={GAME}
-          modes={["cpu", "hotseat", "online"]}
           mode={mode}
           onModeChange={setMode}
           difficulty={difficulty}
@@ -140,10 +119,6 @@ export function GridlockPage() {
               playerCount,
               gridlockEngine.serialize(createInitialGridlock(gridSize, playerCount)),
             );
-          }}
-          onJoinRoom={room.joinRoom}
-          onStartOnline={async () => {
-            await room.startGame();
           }}
         />
       ) : (
@@ -161,10 +136,7 @@ export function GridlockPage() {
             });
             setMatchKey((k) => k + 1);
           }}
-          onExit={() => {
-            if (setup.online) room.leave();
-            setSetup(null);
-          }}
+          onExit={exitMatch}
         />
       )}
     </GamePageFrame>
@@ -189,9 +161,6 @@ function GridlockMatch({
     chooseCpuMove: chooseGridlockMove,
     onMove: (state, move, player) => {
       if (!setup.online) return;
-      // Report only moves this client owns (its human seat / host-run CPUs).
-      const seat = setup.seats[player];
-      if (seat.kind === "remote") return;
       void room.sendMove(
         gridlockEngine.serialize(state),
         { x: move.x, y: move.y },
@@ -217,7 +186,7 @@ function GridlockMatch({
   // a remote turn. On human turns it hosts the opening read (blank until the
   // opening is identifiable — the row's space is always reserved).
   const status = winResult.over
-    ? (WIN_REASONS[winResult.reason ?? ""] ?? "Game over")
+    ? WIN_REASONS[winResult.reason!]
     : thinking
       ? `${activeSeat.name} is thinking…`
       : activeSeat.kind === "human"
@@ -244,7 +213,7 @@ function GridlockMatch({
             online={setup.online ? { code: room.code, createdAt: room.room?.createdAt } : undefined}
             winners={winResult.winners}
             seats={setup.seats}
-            detail={WIN_REASONS[winResult.reason ?? ""] ?? undefined}
+            detail={WIN_REASONS[winResult.reason!]}
             onRematch={setup.online ? undefined : onRematch}
             onReview={setup.seats.length === 2 ? () => setReviewing(true) : undefined}
             onBackToLobby={onExit}
@@ -257,8 +226,6 @@ function GridlockMatch({
         legalMoves={legalMoves}
         onMove={match.submitMove}
         seats={setup.seats}
-        winners={winResult.winners}
-        over={winResult.over}
       />
     </MatchLayout>
   );

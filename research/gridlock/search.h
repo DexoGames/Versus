@@ -24,7 +24,7 @@ static int srch(Srch*S,int dep,int a,int b){
     undo(s,&u);if(S->aborted)return 0;
     if(mx){if(v>best){best=v;bm=m[i];}if(v>a)a=v;}else{if(v<best){best=v;bm=m[i];}if(v<b)b=v;}
     if(a>=b){S->hist[p][fr][m[i]]+=dep*dep;if(S->hist[p][fr][m[i]]>1<<18)for(int x=0;x<D;x++)for(int y=0;y<D;y++)S->hist[p][x][y]/=2;break;}}
-  if(t->k!=k||t->d<=dep||1){*t=(TE){k,best,dep>127?127:dep,best<=oa?2:best>=ob?1:0,bm};}
+  *t=(TE){k,best,dep>127?127:dep,best<=oa?2:best>=ob?1:0,bm};
   return best;}
 // iterative deepening under a node limit; returns value, fills depth reached and best move
 static int think(Srch*S,u64 limit,int maxd,int*depth,int*bm){

@@ -5,7 +5,7 @@ import { chooseSpelloutLetter } from "../../games/spellout/ai";
 import { Dictionary, loadDictionary } from "../../games/spellout/dictionary";
 import { createInitialSpellout, createSpelloutEngine } from "../../games/spellout/engine";
 import type { SpelloutMove, SpelloutState } from "../../games/spellout/types";
-import { difficultyInfo, type Difficulty, type SeatConfig } from "../../games/types";
+import { localSeats, type Difficulty, type SeatConfig } from "../../games/types";
 import { spelloutDetails } from "../../account/details";
 import { useMatch } from "../../hooks/useMatch";
 import { matchSeats } from "../../online/roomTypes";
@@ -28,7 +28,7 @@ interface MatchSetup {
 }
 
 export function SpelloutPage() {
-  const room = useRoom();
+  const room = useRoom("spellout");
   const roomParam = useRoomLink(room);
 
   const [dict, setDict] = useState<Dictionary | null>(null);
@@ -62,22 +62,7 @@ export function SpelloutPage() {
   };
 
   const startLocal = () => {
-    const seats: SeatConfig[] = [];
-    if (mode === "cpu") {
-      const info = difficultyInfo(difficulty);
-      seats.push({ kind: "human", name: "You" });
-      for (let i = 1; i < playerCount; i++) {
-        seats.push({
-          kind: "cpu",
-          name: playerCount > 2 ? `${info.persona} ${i}` : info.persona,
-          difficulty,
-        });
-      }
-    } else {
-      for (let i = 0; i < playerCount; i++) {
-        seats.push({ kind: "human", name: `Player ${i + 1}` });
-      }
-    }
+    const seats = localSeats(mode, difficulty, playerCount);
     setSetup({ seats, online: false });
     setMatchKey((k) => k + 1);
   };
@@ -107,7 +92,6 @@ export function SpelloutPage() {
       ) : !setup ? (
         <LobbyShell
           game={GAME}
-          modes={["cpu", "hotseat", "online"]}
           mode={mode}
           onModeChange={setMode}
           difficulty={difficulty}
@@ -125,10 +109,6 @@ export function SpelloutPage() {
               engine.serialize(createInitialSpellout(playerCount)),
             );
           }}
-          onJoinRoom={room.joinRoom}
-          onStartOnline={async () => {
-            await room.startGame();
-          }}
         />
       ) : (
         <SpelloutMatch
@@ -137,10 +117,7 @@ export function SpelloutPage() {
           setup={setup}
           room={room}
           onRematch={() => setMatchKey((k) => k + 1)}
-          onExit={() => {
-            if (setup.online) room.leave();
-            setSetup(null);
-          }}
+          onExit={exitMatch}
         />
       )}
     </GamePageFrame>
@@ -170,7 +147,6 @@ function SpelloutMatch({
       chooseSpelloutLetter(dict, state, difficulty),
     onMove: (state, move, player) => {
       if (!setup.online) return;
-      if (setup.seats[player].kind === "remote") return;
       void room.sendMove(engine.serialize(state), { letter: move }, player);
     },
   });
@@ -195,7 +171,7 @@ function SpelloutMatch({
       return `${state.fragment.toUpperCase()} — finished, and nothing extends it.`;
     }
     // Dead letter: what would have worked from the previous fragment.
-    const sample = dict.sampleWithPrefix(state.fragment, true);
+    const sample = dict.sampleWithPrefix(state.fragment);
     if (!sample) return null;
     const others = dict.countWithPrefix(state.fragment) - (dict.isWord(state.fragment) ? 1 : 0) - 1;
     let text = `${sample.toUpperCase()} would've worked`;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { chooseGridlockMove } from "./ai";
 import { createInitialGridlock, gridlockEngine } from "./engine";
-import { buildSim, checkWinnerScores, movesForPlayer } from "./sim";
+import { buildSim, checkWinnerScores } from "./sim";
 import type { GridlockState, Point } from "./types";
 
 const move = (state: GridlockState, x: number, y: number) =>
@@ -164,18 +164,6 @@ describe("gridlock self-play sanity", () => {
       if (state.winners.length === 1 && state.winners[0] === 0) cpuWins++;
     }
     expect(cpuWins).toBeGreaterThanOrEqual(Math.ceil(games / 2));
-  });
-});
-
-describe("sim invariants", () => {
-  it("buildSim round-trips chain edges and visit counts", () => {
-    let state = createInitialGridlock(5, 2);
-    state = move(state, 3, 0);
-    state = move(state, 0, 3);
-    state = move(state, 1, 3);
-    const sim = buildSim(state);
-    expect(sim.edges.size).toBe(3);
-    expect(movesForPlayer(sim, 0).length).toBeGreaterThan(0);
   });
 });
 

@@ -7,14 +7,11 @@ import styles from "./PlayerChip.module.css";
 interface PlayerChipProps {
   seat: SeatConfig;
   index: number;
-  score?: number | string;
   active?: boolean;
-  /** Small note under the name, e.g. "thinking…" or "bid locked". */
-  note?: string;
   won?: boolean;
 }
 
-export function PlayerChip({ seat, index, score, active, note, won }: PlayerChipProps) {
+export function PlayerChip({ seat, index, active, won }: PlayerChipProps) {
   const color = PLAYER_COLORS[index % PLAYER_COLORS.length];
   return (
     <div
@@ -33,8 +30,6 @@ export function PlayerChip({ seat, index, score, active, note, won }: PlayerChip
         {seat.kind === "cpu" && <span className={styles.kind}> CPU</span>}
         {seat.kind === "remote" && <span className={styles.kind}> NET</span>}
       </span>
-      {score !== undefined && <span className={styles.score}>{score}</span>}
-      {note && <span className={styles.note}>{note}</span>}
     </div>
   );
 }

@@ -1,11 +1,10 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { GAMES_DATA } from "../data/games";
 import type { Invite } from "./dexo-account.js";
-import { configured } from "./dexo-account-config.js";
 import styles from "./Friends.module.css";
 import { accept, dismiss } from "./party";
-import { loadAccount } from "./useAccount";
+import { useAccountModule } from "./useAccount";
 
 const idOf = (i: Invite) => `${i.from} ${i.code}`;
 
@@ -16,20 +15,14 @@ export function Invites() {
   const navigate = useNavigate();
   const here = new URLSearchParams(useLocation().search).get("room");
 
-  useEffect(() => {
-    if (!configured) return;
-    let off = () => {};
-    let gone = false;
-    void loadAccount()
-      .then((m) => {
-        if (!gone) off = m.onNews("versus", (news) => setInvites(news?.invites ?? []));
-      })
-      .catch(() => {});
-    return () => {
-      gone = true;
-      off();
-    };
-  }, []);
+  useAccountModule((m) =>
+    m.onNews("versus", (news) => {
+      const next = news?.invites ?? [];
+      setInvites(next);
+      // Once an answered invite is gone, the same one again is a new ask.
+      setAnswered((was) => was.filter((id) => next.some((i) => idOf(i) === id)));
+    }),
+  );
 
   const showing = invites.filter((i) => i.code !== here && !answered.includes(idOf(i))).slice(0, 3);
   return (

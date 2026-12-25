@@ -2,7 +2,7 @@ import { GAMES_DATA } from "../data/games";
 import type { GameId } from "../online/roomTypes";
 import type { Friend } from "./dexo-account.js";
 import styles from "./Record.module.css";
-import { recordRows, type Record3 } from "./results";
+import { make, recordRows, type Record3 } from "./results";
 import { loadAccount } from "./useAccount";
 
 interface Against {
@@ -11,13 +11,6 @@ interface Against {
 }
 
 const RESULTS = { win: "Won", loss: "Lost", draw: "Draw", other: "Both lost" };
-
-function make(tag: string, className: string, text = "") {
-  const el = document.createElement(tag);
-  el.className = className;
-  el.textContent = text;
-  return el;
-}
 
 const icon = (name: string) => make("i", `fas ${name}`);
 

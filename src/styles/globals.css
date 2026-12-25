@@ -6,31 +6,18 @@
 
     --black: #0d0d0d;
     --black-soft: #171717; /* raised surfaces on black */
-    --cream: #ece6db; /* warm paper */
-    --cream-soft: #e2dccf; /* alt paper / raised surfaces on cream */
 
     --ink: #14130f; /* text on cream */
-    --ink-dim: #6b6657; /* muted text on cream */
     --bone: #ece6db; /* text on black */
     --bone-dim: #8f897c; /* muted text on black */
 
-    --line-on-cream: rgba(20, 19, 15, 0.12);
     --line-on-black: rgba(236, 230, 219, 0.10);
 
     /* gold award accent */
     --gold: #e8b923;
-    --gold-ink: #3a2a02; /* text on gold */
-    --gold-sheen: rgba(255, 250, 220, 0.85); /* sharp shine band */
-
-    /* skill category accents — vibrant, sit as text on the dark skills band */
-    --cat-languages: #3aabff;
-    --cat-software: #2fe089;
-    --cat-other: #ffc83a;
 
     --font-display: "Archivo Black", "Arial Black", system-ui, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, "Courier New", monospace;
-
-    --radius: 0px; /* everything is square */
 
     /* --- game theme colours: identity of each game's chrome. Kept
        deliberately separate from the player palette below. --- */

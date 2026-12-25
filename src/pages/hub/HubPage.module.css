@@ -4,8 +4,6 @@
     min-height: calc(100vh - 56px);
 }
 
-/* --- the games ARE the page (navbar carries the name; no hero) --- */
-
 .gamesSection {
     max-width: 1280px;
     margin: 0 auto;

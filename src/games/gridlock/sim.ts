@@ -49,7 +49,6 @@ export interface Sim {
 
 export interface UndoRecord {
   player: number;
-  prevCurrentPlayer: number;
   prevTurnCount: number;
   prevOver: boolean;
   prevWinners: number[];
@@ -119,7 +118,7 @@ export function buildSim(state: GridlockState): Sim {
   // Replaying captures in order reproduces quarter ownership and scores
   // exactly (earlier areas claim first).
   for (const region of state.regions) {
-    const claimed = claimQuarters(sim, region.vertices, region.player);
+    const claimed = claimQuarters(sim.quarterOwner, nc, region.vertices, region.player);
     sim.areas.push({ vertices: region.vertices.map((p) => ({ x: p.x, y: p.y })), player: region.player });
     sim.regionCounts[region.player]++;
     sim.scores[region.player] += claimed.length * 0.25;
@@ -127,30 +126,24 @@ export function buildSim(state: GridlockState): Sim {
   return sim;
 }
 
+const ORTHOGONAL = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
+const DIAGONAL = [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const;
+
 /**
  * Legal extensions from a dot: orthogonal neighbours over undrawn edges;
  * if none exist, diagonals over undrawn edges (Unity's stuck fallback).
  */
 export function movesFrom(sim: Sim, x: number, y: number): Point[] {
   const moves: Point[] = [];
-  const onGrid = (px: number, py: number) =>
-    px >= 0 && px < sim.n && py >= 0 && py < sim.n;
-
-  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
-    const nx = x + dx;
-    const ny = y + dy;
-    if (!onGrid(nx, ny)) continue;
-    if (sim.edges.has(edgeKey({ x, y }, { x: nx, y: ny }))) continue;
-    moves.push({ x: nx, y: ny });
-  }
-  if (moves.length > 0) return moves;
-
-  for (const [dx, dy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const) {
-    const nx = x + dx;
-    const ny = y + dy;
-    if (!onGrid(nx, ny)) continue;
-    if (sim.edges.has(edgeKey({ x, y }, { x: nx, y: ny }))) continue;
-    moves.push({ x: nx, y: ny });
+  for (const steps of [ORTHOGONAL, DIAGONAL]) {
+    for (const [dx, dy] of steps) {
+      const nx = x + dx;
+      const ny = y + dy;
+      if (nx < 0 || nx >= sim.n || ny < 0 || ny >= sim.n) continue;
+      if (sim.edges.has(edgeKey({ x, y }, { x: nx, y: ny }))) continue;
+      moves.push({ x: nx, y: ny });
+    }
+    if (moves.length > 0) break;
   }
   return moves;
 }
@@ -379,11 +372,7 @@ const QUARTER_OFFSETS: ReadonlyArray<readonly [number, number]> = [
  * replaying captures in order is exact (mirrors CalculateAreas' smallest-num
  * priority).
  */
-function claimQuarters(sim: Sim, poly: Point[], player: number): number[] {
-  return claimQuartersInto(sim.quarterOwner, sim.n - 1, poly, player);
-}
-
-function claimQuartersInto(
+function claimQuarters(
   quarterOwner: Int8Array,
   nc: number,
   poly: Point[],
@@ -418,7 +407,7 @@ export function regionValues(state: GridlockState): number[] {
   const quarterOwner = new Int8Array(nc * nc * 4).fill(-1);
   return state.regions.map(
     (region) =>
-      claimQuartersInto(quarterOwner, nc, region.vertices, region.player).length * 0.25,
+      claimQuarters(quarterOwner, nc, region.vertices, region.player).length * 0.25,
   );
 }
 
@@ -456,7 +445,6 @@ export function applySimMove(sim: Sim, move: Point): UndoRecord {
 
   const undo: UndoRecord = {
     player,
-    prevCurrentPlayer: sim.currentPlayer,
     prevTurnCount: sim.turnCount,
     prevOver: sim.over,
     prevWinners: sim.winners,
@@ -475,7 +463,7 @@ export function applySimMove(sim: Sim, move: Point): UndoRecord {
   if (sim.visits[undo.targetDot] > 1) {
     const loop = findEnclosure(sim, player);
     if (loop) {
-      const claimed = claimQuarters(sim, loop, player);
+      const claimed = claimQuarters(sim.quarterOwner, sim.n - 1, loop, player);
       sim.areas.push({ vertices: loop, player });
       sim.scores[player] += claimed.length * 0.25;
       sim.regionCounts[player]++;
@@ -524,7 +512,7 @@ export function undoSimMove(sim: Sim, undo: UndoRecord): void {
     sim.scores[undo.player] -= undo.claimedQuarters.length * 0.25;
     for (const idx of undo.claimedQuarters) sim.quarterOwner[idx] = -1;
   }
-  sim.currentPlayer = undo.prevCurrentPlayer;
+  sim.currentPlayer = undo.player;
   sim.turnCount = undo.prevTurnCount;
   sim.over = undo.prevOver;
   sim.winners = undo.prevWinners;

@@ -28,17 +28,10 @@ async function ensureApp(): Promise<FirebaseApp> {
   if (!onlineConfigured) {
     throw new Error("Online play is not configured (missing Firebase env vars)");
   }
-  if (!appPromise) {
-    appPromise = import("firebase/app").then(({ initializeApp }) =>
-      initializeApp({
-        apiKey: config.apiKey!,
-        authDomain: config.authDomain,
-        projectId: config.projectId!,
-        appId: config.appId,
-      }),
-    );
-    appPromise.catch(() => (appPromise = null));
-  }
+  appPromise ??= retryable(
+    import("firebase/app").then(({ initializeApp }) => initializeApp(config)),
+    () => (appPromise = null),
+  );
   return appPromise;
 }
 
@@ -96,8 +89,8 @@ let uidPromise: Promise<string> | null = null;
  * that is no longer the signed-in one.
  */
 export function ensureAuth(): Promise<string> {
-  if (!uidPromise) {
-    uidPromise = (async () => {
+  uidPromise ??= retryable(
+    (async () => {
       const [app, authModule] = await Promise.all([ensureApp(), import("firebase/auth")]);
       const { initializeAuth, browserSessionPersistence, signInAnonymously } = authModule;
       const auth = initializeAuth(app, { persistence: browserSessionPersistence });
@@ -107,11 +100,9 @@ export function ensureAuth(): Promise<string> {
       if (auth.currentUser) return auth.currentUser.uid;
       const cred = await signInAnonymously(auth);
       return cred.user.uid;
-    })().catch((e) => {
-      uidPromise = null; // allow a retry after e.g. a network failure
-      throw e;
-    });
-  }
+    })(),
+    () => (uidPromise = null), // allow a retry after e.g. a network failure
+  );
   return uidPromise;
 }
 

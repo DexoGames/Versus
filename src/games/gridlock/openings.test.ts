@@ -58,12 +58,6 @@ describe("openings", () => {
     expect(names(withLines("FFUBU", "FFUBD"))).toEqual(["The Ell", "Side Cell"]);
   });
 
-  it("is accepted when both head for the same corner, declined along opposite walls", () => {
-    expect(identifyOpening(withLines("FFFFF", "FFFUU", "y"))!.book).toBe("Slough Accepted");
-    expect(identifyOpening(withLines("FFFFF", "FFFUU", "x"))!.book).toBe("Slough Declined");
-    expect(identifyOpening(withLines("FFUUU", "FUFUF", "y"))!.book).toBe("Winged Staircase Accepted");
-  });
-
   it("only covers 6×6 with two players", () => {
     const state = withLines("FFUUU", "FFUUU");
     expect(identifyOpening({ ...state, config: { gridSize: 6, playerCount: 3 } })).toBeNull();

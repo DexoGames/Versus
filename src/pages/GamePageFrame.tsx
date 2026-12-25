@@ -21,10 +21,9 @@ export function GamePageFrame({ game, inMatch, onExitMatch, fit, children }: Gam
     <>
       <Navbar />
       <main className={cx(styles.main, fit && inMatch && styles.fit)}>
-        <Section tone="black" className={styles.section}>
+        <Section className={styles.section}>
           <p className={styles.subdomain}>{game.id}.dexo.games</p>
           <SectionHeader
-            tone="black"
             icon={game.icon}
             label={game.title}
             description={`${game.genre} · ${game.players}`}

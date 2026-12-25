@@ -71,8 +71,6 @@ export function GameReview({ final, seats, onRematch }: GameReviewProps) {
           state={state}
           legalMoves={[]}
           seats={seats}
-          winners={state.winners}
-          over={state.over}
           fresh={step > 0 && state.regions.length > states[step - 1].regions.length}
           reviewed={move}
         />

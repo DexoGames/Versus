@@ -67,12 +67,11 @@ export const ROOM_CODE_LENGTH = 3;
 /** Human-friendly room codes: no 0/O or 1/I lookalikes. */
 const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 
-export function generateRoomCode(length = ROOM_CODE_LENGTH): string {
-  let code = "";
-  for (let i = 0; i < length; i++) {
-    code += CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)];
-  }
-  return code;
+export function generateRoomCode(): string {
+  return Array.from(
+    { length: ROOM_CODE_LENGTH },
+    () => CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)],
+  ).join("");
 }
 
 export function normalizeRoomCode(raw: string): string {
@@ -101,20 +100,18 @@ export function isStale(prev: RoomDoc | null, next: RoomDoc): boolean {
   return i !== -1 && b[i] < a[i];
 }
 
+const toHex = (bytes: Uint8Array) =>
+  Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+
 /** SHA-256 hex of a bid + salt, the Undercut commitment. */
 export async function hashBid(bid: number, salt: string): Promise<string> {
   // Browsers only expose crypto.subtle on https (and localhost).
   if (!crypto.subtle) throw new Error("Online Undercut needs a secure (https) connection");
   const data = new TextEncoder().encode(`${bid}|${salt}`);
   const digest = await crypto.subtle.digest("SHA-256", data);
-  return Array.from(new Uint8Array(digest))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
+  return toHex(new Uint8Array(digest));
 }
 
 export function randomSalt(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
-  return Array.from(bytes)
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
+  return toHex(crypto.getRandomValues(new Uint8Array(16)));
 }

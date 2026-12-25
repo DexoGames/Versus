@@ -5,8 +5,6 @@ import styles from "./DifficultyPicker.module.css";
 interface DifficultyPickerProps {
   value: Difficulty;
   onChange: (d: Difficulty) => void;
-  /** Some games cap out below Extreme. */
-  max?: Difficulty;
 }
 
 /**
@@ -14,11 +12,10 @@ interface DifficultyPickerProps {
  * alarm red) and a signal-strength bar, so the four options read as clearly
  * different rather than four identical chips. No prose descriptions.
  */
-export function DifficultyPicker({ value, onChange, max = 4 }: DifficultyPickerProps) {
-  const tiers = DIFFICULTIES.filter((d) => d.level <= max);
+export function DifficultyPicker({ value, onChange }: DifficultyPickerProps) {
   return (
     <div className={styles.ramp}>
-      {tiers.map((d) => (
+      {DIFFICULTIES.map((d) => (
         <button
           key={d.level}
           type="button"

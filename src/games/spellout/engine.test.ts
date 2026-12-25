@@ -17,9 +17,10 @@ describe("dictionary prefix queries", () => {
   });
 
   it("lists the legal next letters for a fragment", () => {
-    expect(dict.legalLetters("")).toEqual(["c", "d", "z"]);
-    expect(dict.legalLetters("do")).toEqual(["g", "t"]);
-    expect(dict.legalLetters("cat")).toEqual(["s", "t"]);
+    const next = (f: string) => dict.letterCounts(f).map((c) => c.letter);
+    expect(next("")).toEqual(["c", "d", "z"]);
+    expect(next("do")).toEqual(["g", "t"]);
+    expect(next("cat")).toEqual(["s", "t"]);
   });
 });
 
@@ -89,12 +90,6 @@ describe("spellout expert AI", () => {
   });
 
   it("finds the forced win by parity", () => {
-    // Dictionary where fragment "do" gives the mover a forced win with "t":
-    // "dot" can only grow to "dote" ("dots" absent), so opponent must play t→e?
-    // Actually after "dot" the words are dot/dote; opponent to move must play
-    // "e" (only letter), completing "dote" and winning. So expert avoids... this
-    // checks the search sees ahead: from "d", playing "o" leads into dot/dote
-    // where whoever faces "dot" is forced to hand over/win by parity.
     const tinyDict = new Dictionary(["dote", "dog"], ["dog"]);
     const tinyEngine = createSpelloutEngine(tinyDict);
     let state = createInitialSpellout();

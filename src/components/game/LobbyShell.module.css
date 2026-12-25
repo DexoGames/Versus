@@ -224,10 +224,6 @@
     max-width: 520px;
 }
 
-.offlineNote code {
-    color: var(--accent);
-}
-
 .code {
     color: var(--accent);
     font-family: var(--font-display);

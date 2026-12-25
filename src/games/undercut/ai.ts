@@ -44,20 +44,9 @@ export function chooseUndercutBid(
   // Extreme: 40% of the time, model each opponent's likely bid from their
   // last one (they can only move ±1) and try to land exactly one above the
   // lowest expected opponent bid — the steal spot.
-  if (Math.random() < 0.4 && state.history.length > 0) {
-    let lowestExpected = Infinity;
-    for (let i = 0; i < state.lastBids.length; i++) {
-      if (i === player) continue;
-      const theirLast = state.lastBids[i];
-      if (theirLast > 0) lowestExpected = Math.min(lowestExpected, theirLast);
-    }
-    if (Number.isFinite(lowestExpected)) {
-      const target = lowestExpected + 1;
-      if (target >= min && target <= max) return target;
-      // Can't reach the steal spot — drift toward it.
-      if (target < min) return min;
-      return max;
-    }
+  if (Math.random() < 0.4) {
+    const theirs = state.lastBids.filter((bid, i) => i !== player && bid > 0);
+    if (theirs.length > 0) return Math.min(Math.max(Math.min(...theirs) + 1, min), max);
   }
   return shaded();
 }

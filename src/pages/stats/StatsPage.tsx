@@ -7,7 +7,7 @@ import { Navbar } from "../../components/Navbar/Navbar";
 import { Section } from "../../components/Section/Section";
 import { SectionHeader } from "../../components/SectionHeader/SectionHeader";
 import { GAMES_DATA, type GameInfo } from "../../data/games";
-import { openingName } from "../../games/gridlock/openings";
+import { FAMILY_NAMES } from "../../games/gridlock/openings";
 import { DIFFICULTIES, type DifficultyInfo } from "../../games/types";
 import { cx } from "../../lib/cx";
 import { OpeningSketch } from "./OpeningSketch";
@@ -25,8 +25,8 @@ export function StatsPage() {
     <>
       <Navbar />
       <main className={styles.main}>
-        <Section tone="black" className={styles.section}>
-          <SectionHeader tone="black" icon="fa-chart-simple" label="Stats" />
+        <Section className={styles.section}>
+          <SectionHeader icon="fa-chart-simple" label="Stats" />
           {guest && (
             <div className={styles.guest}>
               <span>Only saved on this device</span>
@@ -221,7 +221,7 @@ function Highlights({ game, stats }: { game: GameInfo; stats: Stats }) {
           <Highlight label="Favourite opening">
             <span className={styles.opening}>
               <OpeningSketch opening={stats.opening} />
-              {openingName(stats.opening)}
+              {FAMILY_NAMES[stats.opening]}
             </span>
           </Highlight>
         )}

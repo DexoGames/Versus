@@ -36,26 +36,14 @@ export interface DifficultyInfo {
   label: string;
   /** CPU persona name, carried over from the Unity build's named AIs. */
   persona: string;
-  tagline: string;
 }
 
-/**
- * CPU opponent names — EDIT HERE to rename the computer players. One name per
- * difficulty tier (Easy → Extreme). This is the single place the names live;
- * changing a string here updates every game's lobby, chips and status text.
- */
-export const CPU_NAMES: Record<Difficulty, string> = {
-  1: "Richard", // Easy
-  2: "Paul", // Medium
-  3: "John", // Hard
-  4: "George", // Extreme
-};
-
+/** One tier per difficulty. `persona` is the CPU's name everywhere it shows. */
 export const DIFFICULTIES: DifficultyInfo[] = [
-  { level: 1, label: "Easy", persona: CPU_NAMES[1], tagline: "Plays on vibes. Occasionally brilliant by accident." },
-  { level: 2, label: "Medium", persona: CPU_NAMES[2], tagline: "Solid fundamentals. Punishes lazy moves." },
-  { level: 3, label: "Hard", persona: CPU_NAMES[3], tagline: "Thinks several moves ahead. Rarely blinks." },
-  { level: 4, label: "Extreme", persona: CPU_NAMES[4], tagline: "Near-perfect play. Bring a plan." },
+  { level: 1, label: "Easy", persona: "Richard" },
+  { level: 2, label: "Medium", persona: "Paul" },
+  { level: 3, label: "Hard", persona: "John" },
+  { level: 4, label: "Extreme", persona: "George" },
 ];
 
 export function difficultyInfo(level: Difficulty): DifficultyInfo {
@@ -75,4 +63,17 @@ export interface SeatConfig {
   difficulty?: Difficulty;
   /** Who an online player is to everyone else, where `name` may be "You". */
   online?: { name: string; account: boolean };
+}
+
+/** Seats for a game on this device: you against CPUs, or everyone passing it round. */
+export function localSeats(mode: string, difficulty: Difficulty, playerCount: number): SeatConfig[] {
+  if (mode !== "cpu") {
+    return Array.from({ length: playerCount }, (_, i) => ({ kind: "human", name: `Player ${i + 1}` }));
+  }
+  const { persona } = difficultyInfo(difficulty);
+  const seats: SeatConfig[] = [{ kind: "human", name: "You" }];
+  for (let i = 1; i < playerCount; i++) {
+    seats.push({ kind: "cpu", name: playerCount > 2 ? `${persona} ${i}` : persona, difficulty });
+  }
+  return seats;
 }

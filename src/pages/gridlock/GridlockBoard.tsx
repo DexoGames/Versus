@@ -18,9 +18,6 @@ interface GridlockBoardProps {
   onMove?: (move: Point) => void;
   /** Seats, so each score badge can sit at its player's home corner. */
   seats: SeatConfig[];
-  /** Winning seats once the game is over (for badge highlight). */
-  winners: number[];
-  over: boolean;
   /** Whether the last move made the latest capture, so it should pop. */
   fresh?: boolean;
   /** In a review, the move just made: shows its grade and any better move. */
@@ -41,8 +38,6 @@ export function GridlockBoard({
   legalMoves,
   onMove,
   seats,
-  winners,
-  over,
   fresh: captured = true,
   reviewed,
 }: GridlockBoardProps) {
@@ -65,12 +60,10 @@ export function GridlockBoard({
   const latestRegion = state.regions[state.regions.length - 1];
   const latestValue = values[state.regions.length - 1];
 
-  // Badges live in slim rows above (top corners) and below (bottom corners)
-  // the board, each aligned to its player's home corner side.
   const badge = (player: number) => {
     const color = PLAYER_COLORS[player % PLAYER_COLORS.length];
-    const active = !over && state.currentPlayer === player;
-    const won = over && winners.includes(player);
+    const active = !state.over && state.currentPlayer === player;
+    const won = state.over && state.winners.includes(player);
     return (
       <div
         key={`badge-${player}`}
@@ -111,24 +104,17 @@ export function GridlockBoard({
             matching their claim priority */}
         {[...state.regions].reverse().map((region) => {
           const fresh = captured && region === latestRegion;
-          const pts = region.vertices
-            .map((v) => {
-              const s = toSvg(v);
-              return `${s.x},${s.y}`;
-            })
-            .join(" ");
           return (
             <polygon
               key={`region-${region.id}`}
               className={fresh ? styles.cellFresh : styles.cell}
-              points={pts}
+              points={path(region.vertices)}
               fill={PLAYER_COLORS[region.player % PLAYER_COLORS.length]}
               fillRule="evenodd"
             />
           );
         })}
 
-        {/* faint lattice */}
         {Array.from({ length: n }, (_, i) => (
           <g key={`lattice-${i}`}>
             <line
@@ -165,7 +151,6 @@ export function GridlockBoard({
           );
         })}
 
-        {/* dots */}
         {Array.from({ length: n * n }, (_, i) => {
           const x = i % n;
           const y = Math.floor(i / n);
@@ -208,7 +193,6 @@ export function GridlockBoard({
           );
         })}
 
-        {/* legal targets */}
         {legalMoves.map((move) => {
           const s = toSvg(move);
           const from = toSvg(heads[state.currentPlayer]);

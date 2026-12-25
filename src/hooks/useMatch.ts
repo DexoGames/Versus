@@ -7,7 +7,7 @@ export interface UseMatchOptions<S, M> {
   seats: SeatConfig[];
   /** Pure CPU move picker for this game. May be slow; it runs off the paint path. */
   chooseCpuMove: (state: S, player: number, difficulty: Difficulty) => M;
-  /** Called after every applied move (local or external) — the online layer's seam. */
+  /** Called after every locally applied move — the online layer's seam. */
   onMove?: (state: S, move: M, player: number) => void;
   /** Milliseconds the CPU pretends to think. Defaults to a short human-feeling pause. */
   cpuDelay?: (state: S, player: number) => number;
@@ -15,7 +15,6 @@ export interface UseMatchOptions<S, M> {
 
 export interface Match<S, M> {
   state: S;
-  seats: SeatConfig[];
   currentPlayer: number;
   winResult: WinResult;
   /** True while a CPU seat is picking a move. */
@@ -42,8 +41,6 @@ export function useMatch<S, M>({
 }: UseMatchOptions<S, M>): Match<S, M> {
   const [state, setState] = useState<S>(initialState);
   const [thinking, setThinking] = useState(false);
-  // Bumped on reset so in-flight CPU timers from a dead game can't fire.
-  const generation = useRef(0);
   // Latest state, updated synchronously so back-to-back moves (and the online
   // layer) never apply against a stale render.
   const stateRef = useRef<S>(initialState);
@@ -70,8 +67,6 @@ export function useMatch<S, M>({
   const applyExternalMove = useCallback((move: M) => apply(move, true), [apply]);
 
   const reset = useCallback((next: S) => {
-    generation.current++;
-    setThinking(false);
     stateRef.current = next;
     setState(next);
   }, []);
@@ -82,14 +77,11 @@ export function useMatch<S, M>({
     const seat = seats[currentPlayer];
     if (!seat || seat.kind !== "cpu") return;
 
-    const gen = generation.current;
     setThinking(true);
     const delay = cpuDelay ? cpuDelay(state, currentPlayer) : 450 + Math.random() * 650;
 
     const timer = setTimeout(() => {
-      if (generation.current !== gen) return;
       const move = chooseCpuMove(state, currentPlayer, seat.difficulty ?? 2);
-      if (generation.current !== gen) return;
       setThinking(false);
       apply(move, false);
     }, delay);
@@ -100,7 +92,6 @@ export function useMatch<S, M>({
 
   return {
     state,
-    seats,
     currentPlayer,
     winResult,
     thinking,

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { whoAmI, type Identity } from "../account/useAccount";
+import { GAMES_DATA } from "../data/games";
 import type { Json } from "../games/types";
 import { ensureAuth, getRealtime, getRest, onlineConfigured } from "./firebase";
 import {
@@ -136,7 +137,7 @@ async function transact(
   });
 }
 
-export function useRoom(): RoomHandle {
+export function useRoom(game: GameId): RoomHandle {
   const [code, setCode] = useState<string | null>(null);
   const [room, setRoom] = useState<RoomDoc | null>(null);
   const [myUid, setMyUid] = useState<string | null>(null);
@@ -349,6 +350,9 @@ export function useRoom(): RoomHandle {
         const joined = await withRetry(
           () =>
             transact(roomCode, (data) => {
+              // Rooms from older versions may not say which game they're for.
+              const other = GAMES_DATA.find((g) => g.id === data.game && g.id !== game);
+              if (other) throw new Error(`Room ${roomCode} is a ${other.title} game`);
               if (data.seatUids.includes(uid)) return null; // rejoin
               if (isExpired(data)) throw new Error(`Room ${roomCode} not found`);
               if (data.status !== "waiting") throw new Error("Game already started");
@@ -369,7 +373,7 @@ export function useRoom(): RoomHandle {
         setBusy(false);
       }
     },
-    [enter],
+    [game, enter],
   );
 
   /**

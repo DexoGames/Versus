@@ -29,12 +29,6 @@
     padding: 28px;
 }
 
-.footer {
-    display: flex;
-    justify-content: center;
-    gap: 12px;
-}
-
 @media (max-width: 640px) {
     .arena {
         padding: 12px;

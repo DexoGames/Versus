@@ -40,10 +40,6 @@ export class Dictionary {
     return hi - lo;
   }
 
-  isPrefix(prefix: string): boolean {
-    return this.countWithPrefix(prefix) > 0;
-  }
-
   isWord(word: string): boolean {
     const lo = this.lowerBound(word);
     return this.words[lo] === word;
@@ -51,26 +47,6 @@ export class Dictionary {
 
   isCommon(word: string): boolean {
     return this.common.has(word);
-  }
-
-  /** Letters that keep the fragment a valid prefix. */
-  legalLetters(fragment: string): string[] {
-    const [lo, hi] = this.range(fragment);
-    const letters: string[] = [];
-    let i = lo;
-    const pos = fragment.length;
-    while (i < hi) {
-      const word = this.words[i];
-      if (word.length <= pos) {
-        i++;
-        continue;
-      }
-      const letter = word[pos];
-      letters.push(letter);
-      // Skip the whole block sharing this next letter.
-      i = this.lowerBound(fragment + letter + "￿");
-    }
-    return letters;
   }
 
   /**
@@ -96,34 +72,35 @@ export class Dictionary {
     return result;
   }
 
-  /** A random word starting with the fragment (for "X would've worked"). */
-  sampleWithPrefix(fragment: string, excludeExact = true): string | null {
-    const [lo, hi] = this.range(fragment);
-    const candidates: string[] = [];
-    for (let i = lo; i < hi && candidates.length < 200; i++) {
-      if (excludeExact && this.words[i] === fragment) continue;
-      candidates.push(this.words[i]);
-    }
-    if (candidates.length === 0) return null;
-    return candidates[Math.floor(Math.random() * candidates.length)];
+  /** A random longer word starting with the fragment (for "X would've worked"). */
+  sampleWithPrefix(fragment: string): string | null {
+    let [lo, hi] = this.range(fragment);
+    if (this.words[lo] === fragment) lo++; // the exact word sorts first
+    return lo < hi ? this.words[lo + Math.floor(Math.random() * (hi - lo))] : null;
   }
 }
 
 let cached: Promise<Dictionary> | null = null;
 
+async function fetchText(path: string): Promise<string> {
+  const r = await fetch(path);
+  if (!r.ok) throw new Error(`${path} returned ${r.status}`);
+  return r.text();
+}
+
 /** Fetch + parse the shipped word lists once per session. */
 export function loadDictionary(): Promise<Dictionary> {
-  if (!cached) {
-    cached = Promise.all([
-      fetch("/dict/words.txt").then((r) => r.text()),
-      fetch("/dict/common.txt").then((r) => r.text()),
-    ]).then(
+  cached ??= Promise.all([fetchText("/dict/words.txt"), fetchText("/dict/common.txt")])
+    .then(
       ([all, common]) =>
         new Dictionary(
           all.split("\n").map((w) => w.trim()).filter(Boolean),
           common.split("\n").map((w) => w.trim()).filter(Boolean),
         ),
-    );
-  }
+    )
+    .catch((e) => {
+      cached = null; // the next visit tries again
+      throw e;
+    });
   return cached;
 }

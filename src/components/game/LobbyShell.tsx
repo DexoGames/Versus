@@ -27,7 +27,6 @@ const MODE_META: Record<
 
 interface LobbyShellProps {
   game: GameInfo;
-  modes: LobbyMode[];
   mode: LobbyMode;
   onModeChange: (m: LobbyMode) => void;
   difficulty: Difficulty;
@@ -35,19 +34,15 @@ interface LobbyShellProps {
   /** Game-specific settings controls (size, score target…). */
   settings?: ReactNode;
   onStart: () => void;
-  /** Online wiring; omit to hide the online tab's internals. */
   room: RoomHandle;
   /** `forFriend`: opened to invite someone, so leave their seat free. */
   onCreateRoom: (forFriend?: boolean) => Promise<void>;
   /** Pre-filled room code from a ?room= link. */
   pendingJoinCode?: string;
-  onJoinRoom: (code: string) => Promise<void>;
-  onStartOnline: () => Promise<void>;
 }
 
 export function LobbyShell({
   game,
-  modes,
   mode,
   onModeChange,
   difficulty,
@@ -57,8 +52,6 @@ export function LobbyShell({
   room,
   onCreateRoom,
   pendingJoinCode,
-  onJoinRoom,
-  onStartOnline,
 }: LobbyShellProps) {
   const [name, setName] = useState(getDisplayName());
   const [joinCode, setJoinCode] = useState(pendingJoinCode ?? "");
@@ -122,7 +115,7 @@ export function LobbyShell({
 
       <div className={styles.setup}>
         <div className={styles.modes}>
-          {modes.map((m) => (
+          {(Object.keys(MODE_META) as LobbyMode[]).map((m) => (
             <button
               key={m}
               type="button"
@@ -206,7 +199,7 @@ export function LobbyShell({
                 <Button
                   variant="secondary"
                   disabled={room.busy || joinCode.trim().length < ROOM_CODE_LENGTH}
-                  onClick={() => quietly(onJoinRoom(joinCode))}
+                  onClick={() => quietly(room.joinRoom(joinCode))}
                 >
                   Join
                 </Button>
@@ -283,7 +276,7 @@ export function LobbyShell({
               {room.isHost && (
                 <Button
                   disabled={room.room.seats.length < room.room.seatTarget || room.busy}
-                  onClick={() => quietly(onStartOnline())}
+                  onClick={() => quietly(room.startGame())}
                 >
                   <i className="fas fa-play"></i> Start game
                 </Button>

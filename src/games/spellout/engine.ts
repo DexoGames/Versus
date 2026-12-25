@@ -47,7 +47,7 @@ export function createSpelloutEngine(
       const fragment = state.fragment + letter;
       const [lo, hi] = dict.range(fragment);
       const remaining = hi - lo;
-      const pc = state.playerCount ?? 2;
+      const pc = state.playerCount;
 
       // Dead prefix: the mover loses, everyone else shares the win.
       if (remaining === 0) {
@@ -91,7 +91,6 @@ export function createSpelloutEngine(
     },
 
     serialize: (state) => ({ ...state }) as unknown as Json,
-    deserialize: (json) =>
-      ({ playerCount: 2, ...(json as object) }) as unknown as SpelloutState,
+    deserialize: (json) => ({ ...json }) as unknown as SpelloutState,
   };
 }

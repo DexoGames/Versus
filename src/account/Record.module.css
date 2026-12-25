@@ -26,10 +26,6 @@
     background: var(--bone-dim);
 }
 
-.loss {
-    background: transparent;
-}
-
 /* A friend's page */
 .heading {
     margin: 18px 0 8px;

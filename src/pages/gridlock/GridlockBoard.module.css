@@ -92,8 +92,6 @@
     animation: scorePop 1.4s cubic-bezier(0.2, 1, 0.3, 1) forwards;
 }
 
-/* fade in fully in place, hold, then drift up while fading out — no movement
-   during the fade-in, which is what made the old version look janky */
 @keyframes scorePop {
     0% {
         opacity: 0;

@@ -1,6 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { SeatConfig } from "../games/types";
-import { toResult } from "./results";
+import { recordResult, toResult, waiting } from "./results";
+
+// Never loads the real account module.
+vi.mock("./useAccount", () => ({ loadAccount: () => new Promise(() => {}) }));
 
 const me: SeatConfig = { kind: "human", name: "You" };
 const cpu: SeatConfig = { kind: "cpu", name: "John", difficulty: 3 };
@@ -23,5 +26,24 @@ describe("toResult", () => {
   it("gives an online game the same id after a reload", () => {
     const game = { game: "undercut" as const, winners: [1], seats: [remote, me, cpu], online: { code: "ABCDE", createdAt: 1700000000000 } };
     expect(toResult(game)).toEqual({ id: "ABCDE-1700000000000", game: "undercut", mode: "online", difficulty: null, result: "win" });
+  });
+});
+
+describe("recordResult", () => {
+  it("counts an online game once, however often it's recorded", () => {
+    const saved = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (k: string) => saved.get(k) ?? null,
+      setItem: (k: string, v: string) => saved.set(k, v),
+    });
+    // A result from an older version, with no time on it, stays as it was.
+    const old = { id: "old", game: "gridlock", mode: "cpu", difficulty: 1, result: "win" };
+    saved.set("versus-results", JSON.stringify([old]));
+    const game = { game: "spellout" as const, winners: [0], seats: [me, remote], online: { code: "ABC", createdAt: 1 } };
+    recordResult(game);
+    recordResult(game);
+    expect(waiting().map((r) => r.id)).toEqual(["old", "ABC-1"]);
+    expect(waiting()[0]).toEqual(old);
+    vi.unstubAllGlobals();
   });
 });

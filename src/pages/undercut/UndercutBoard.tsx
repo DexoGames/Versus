@@ -49,6 +49,13 @@ function position(state: UndercutState): { round: number; turn: number } {
   return { round: state.rounds.length + 1, turn: state.history.length - closed + 1 };
 }
 
+/** What the standings strip shows. */
+const standings = (state: UndercutState) => ({
+  scores: state.scores,
+  roundWins: state.roundWins,
+  ...position(state),
+});
+
 export function UndercutBoard({
   state,
   seats,
@@ -105,82 +112,39 @@ export function UndercutBoard({
   // once the winner shows. A round-winning hand therefore
   // shows its climb to the target and gets announced before the next round
   // zeroes everything out.
-  const [disp, setDisp] = useState(() => ({
-    scores: state.scores.slice(),
-    roundWins: state.roundWins.slice(),
-    ...position(state),
-  }));
+  const [disp, setDisp] = useState(() => standings(state));
+  const [banner, setBanner] = useState<{ round: number; winner: number } | null>(null);
   const dispHands = useRef(state.history.length);
   const dispRounds = useRef(state.rounds.length);
-  const dispTimers = useRef<number[]>([]);
   useEffect(() => {
     if (state.history.length === dispHands.current) return;
     dispHands.current = state.history.length;
-    const roundClosed = state.rounds.length > dispRounds.current;
+    const result = state.rounds.length > dispRounds.current ? state.rounds[state.rounds.length - 1] : null;
     dispRounds.current = state.rounds.length;
-    const settled = state.history.length;
 
-    dispTimers.current.forEach(clearTimeout);
-    dispTimers.current = [];
-    const at = (ms: number, fn: () => void) =>
-      dispTimers.current.push(window.setTimeout(fn, ms));
-
-    if (roundClosed) {
-      // Show the climactic final points (pre-reset) and the freshly-won pip…
-      const finalPoints = state.rounds[state.rounds.length - 1].points;
-      at(REVEAL_MS, () => setDisp((d) => ({ ...d, scores: finalPoints.slice() })));
-      at(HAND_MS, () => setDisp((d) => ({ ...d, roundWins: state.roundWins.slice() })));
-      // …then, once the winner banner has come and gone, zero out for the next
-      // round (unless the match just ended) and release the board.
-      at(HAND_MS + POST_ROUND_MS, () => {
-        if (!state.over) {
-          setDisp({
-          scores: state.scores.slice(),
-          roundWins: state.roundWins.slice(),
-          ...position(state),
-        });
-        }
-        setAnimatedHands(settled);
-      });
-    } else {
-      at(REVEAL_MS, () => setDisp((d) => ({ ...d, scores: state.scores.slice() })));
-      at(HAND_MS, () => {
-        setDisp({
-          scores: state.scores.slice(),
-          roundWins: state.roundWins.slice(),
-          ...position(state),
-        });
-        setAnimatedHands(settled);
-      });
+    const timers: number[] = [];
+    const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
+    // Show the hand's points (for a round winner, the climactic pre-reset ones)…
+    const points = result ? result.points : state.scores;
+    at(REVEAL_MS, () => setDisp((d) => ({ ...d, scores: points })));
+    if (result) {
+      // …then the freshly-won pip and the winner banner…
+      at(HAND_MS, () => setDisp((d) => ({ ...d, roundWins: state.roundWins })));
+      at(HAND_MS + BANNER_DELAY, () => setBanner({ round: state.rounds.length, winner: result.winner }));
     }
+    // …then zero out for the next round (unless the match just ended) and
+    // release the board.
+    at(result ? HAND_MS + POST_ROUND_MS : HAND_MS, () => {
+      setBanner(null);
+      if (!state.over) setDisp(standings(state));
+      setAnimatedHands(state.history.length);
+    });
     return () => {
-      dispTimers.current.forEach(clearTimeout);
-      dispTimers.current = [];
+      timers.forEach(clearTimeout);
+      setBanner(null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.history.length]);
-
-  // Round banner: fires once the hand has finished.
-  const [banner, setBanner] = useState<{ round: number; winner: number } | null>(null);
-  const prevRounds = useRef(state.rounds.length);
-  useEffect(() => {
-    if (state.rounds.length > prevRounds.current) {
-      prevRounds.current = state.rounds.length;
-      const result = state.rounds[state.rounds.length - 1];
-      const revealTime = HAND_MS + BANNER_DELAY;
-      const show = setTimeout(
-        () => setBanner({ round: state.rounds.length, winner: result.winner }),
-        revealTime,
-      );
-      const hide = setTimeout(() => setBanner(null), revealTime + BANNER_HOLD);
-      return () => {
-        clearTimeout(show);
-        clearTimeout(hide);
-      };
-    }
-    prevRounds.current = state.rounds.length;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.rounds.length]);
 
   // The game-over card waits for the board to settle. On the match-winning hand
   // that means after the reveal and the round banner (busy clears at
@@ -193,7 +157,6 @@ export function UndercutBoard({
 
   return (
     <div className={styles.board}>
-      {/* single standings strip — the only place scores live */}
       <div className={styles.standings}>
         <div className={styles.position}>
           <span className={styles.roundTag}>Round {disp.round}</span>
@@ -349,7 +312,6 @@ export function UndercutBoard({
         </div>
       )}
 
-      {/* round win banner */}
       {banner && (
         <div className={styles.banner} key={banner.round}>
           <div

@@ -1,4 +1,3 @@
-import { cx } from "../../lib/cx";
 import styles from "./SectionHeader.module.css";
 
 interface SectionHeaderProps {
@@ -6,7 +5,6 @@ interface SectionHeaderProps {
   icon: string;
   label: string;
   description?: string;
-  tone?: "black" | "cream";
 }
 
 /** Section label block: orange icon badge + bold mono label + short description. */
@@ -14,10 +12,9 @@ export function SectionHeader({
   icon,
   label,
   description,
-  tone = "cream",
 }: SectionHeaderProps) {
   return (
-    <header className={cx(styles.header, styles[tone])}>
+    <header className={styles.header}>
       <div className={styles.left}>
         <span className={styles.badge}>
           <i className={`fas ${icon}`}></i>

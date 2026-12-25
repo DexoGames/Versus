@@ -2,7 +2,7 @@ import { GAMES_DATA } from "../data/games";
 import type { SeatConfig } from "../games/types";
 import type { GameId } from "../online/roomTypes";
 import type { Details } from "./details";
-import { configured, url } from "./dexo-account-config.js";
+import { configured } from "./dexo-account-config.js";
 import styles from "./Record.module.css";
 import { loadAccount } from "./useAccount";
 
@@ -57,7 +57,8 @@ export function waiting(): GameResult[] {
 
 export function recordResult(finished: Finished): void {
   const result = configured && toResult(finished);
-  if (!result) return;
+  // An online game keeps its id, so a reload doesn't count it again.
+  if (!result || waiting().some((r) => r.id === result.id)) return;
   localStorage.setItem(KEY, JSON.stringify([...waiting(), { ...result, at: Date.now() }].slice(-LIMIT)));
   void loadAccount()
     .then((m) => {
@@ -81,7 +82,7 @@ export function send(rpc: (name: string, args: Record<string, unknown>) => Promi
   return sending;
 }
 
-if (configured && url) {
+if (configured) {
   void loadAccount()
     .then((m) =>
       m.onUser((player) => {
@@ -93,6 +94,13 @@ if (configured && url) {
 }
 
 export type Record3 = { win: number; loss: number; draw: number };
+
+export function make(tag: string, className: string, text = "") {
+  const el = document.createElement(tag);
+  el.className = className;
+  el.textContent = text;
+  return el;
+}
 
 /** Fills the account panel with wins, draws and losses for each game. */
 export async function fillRecord(box: HTMLElement): Promise<void> {
@@ -109,24 +117,16 @@ export function recordRows(record: Partial<Record<GameId, Record3>>): HTMLElemen
   return GAMES_DATA.flatMap((game) => {
     const r = record[game.id];
     if (!r) return [];
-    const row = document.createElement("div");
-    row.className = styles.row;
+    const row = make("div", styles.row);
     row.style.setProperty("--game", game.accent);
-    const name = document.createElement("span");
-    name.textContent = game.title;
-    const count = document.createElement("span");
-    count.className = styles.count;
-    count.textContent =
-      `${r.win} won, ${r.loss} lost` + (r.draw ? `, ${r.draw} drawn` : "");
-    const bar = document.createElement("div");
-    bar.className = styles.bar;
+    const count = make("span", styles.count, `${r.win} won, ${r.loss} lost` + (r.draw ? `, ${r.draw} drawn` : ""));
+    const bar = make("div", styles.bar);
     for (const part of ["win", "draw", "loss"] as const) {
-      const piece = document.createElement("i");
-      piece.className = styles[part];
+      const piece = make("i", styles[part]);
       piece.style.flexGrow = String(r[part]);
       bar.append(piece);
     }
-    row.append(name, count, bar);
+    row.append(make("span", "", game.title), count, bar);
     return [row];
   });
 }

@@ -254,15 +254,12 @@
     .board {
         display: block;
         container-type: normal;
+        order: -2;
     }
 
     /* Lets the controls stick to the screen while the board scrolls by. */
     .panel {
         display: contents;
-    }
-
-    .board {
-        order: -2;
     }
 
     .controls {
