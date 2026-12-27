@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getDisplayName } from "../online/firebase";
+import { getDisplayName } from "../online/player";
 import type { Player } from "./dexo-account.js";
 import { configured } from "./dexo-account-config.js";
 

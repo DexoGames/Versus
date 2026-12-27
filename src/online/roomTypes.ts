@@ -4,7 +4,7 @@ export type GameId = "gridlock" | "spellout" | "undercut";
 export type RoomStatus = "waiting" | "active" | "finished";
 
 export interface RoomSeat {
-  /** Auth uid, or "cpu" for host-run CPU seats. */
+  /** Who is playing (see player.ts), or "cpu" for host-run CPU seats. */
   uid: string;
   name: string;
   kind: "human" | "cpu";
@@ -18,8 +18,6 @@ export interface RoomDoc {
   /** Game-specific settings: gridSize/playerCount or matchTarget. */
   config: Json;
   seats: RoomSeat[];
-  /** seats[i].uid, mirrored flat so Firestore rules can check membership. */
-  seatUids: string[];
   /** Seats the game needs before the host can start. */
   seatTarget: number;
   hostUid: string;
@@ -38,10 +36,39 @@ export interface RoomDoc {
   reveals: Record<string, { bid: number; salt: string }>;
   round: number;
   createdAt: number;
-  updatedAt: number;
-  /** Firestore TTL field: abandoned rooms are deleted after this. */
-  expireAt: Date;
 }
+
+/** How a player appears in their seat. */
+type Me = Required<Pick<RoomSeat, "name" | "account">>;
+
+/** Something to do to a room. Each can be sent again without happening twice. */
+export type RoomRequest =
+  | { type: "create"; game: GameId; config: Json; seatTarget: number; cpuSeats: number; state: Json; me: Me }
+  | { type: "join"; game: GameId; me: Me }
+  | { type: "rename"; me: Me }
+  | { type: "start" }
+  | { type: "move"; state: Json; move: Json; mover: number; moveCount: number }
+  | { type: "commit"; round: number; seat: number; hash: string }
+  | { type: "reveal"; round: number; seat: number; bid: number; salt: string }
+  /** Close an Undercut hand. Everyone works out the same result, so the first to land wins. */
+  | { type: "settle"; round: number; state: Json };
+
+/** What a page sends the room server (server/index.ts). */
+export type ClientMessage =
+  /** Always first. `token` is this player's secret, see player.ts. */
+  | { type: "hello"; token: string }
+  | { type: "ask"; id: string; request: RoomRequest }
+  | { type: "leave" };
+
+/** What the room server sends back. */
+export type ServerMessage =
+  /** `room` is null if it doesn't exist, or we aren't in it. */
+  | { type: "hello"; uid: string; room: RoomDoc | null }
+  | { type: "room"; room: RoomDoc }
+  /** `landed`: a move is in the room as sent, not beaten to it by another. */
+  | { type: "reply"; id: string; room: RoomDoc; landed: boolean }
+  | { type: "refused"; id: string; message: string; taken: boolean }
+  | { type: "closed" };
 
 /** The room's seats as this player's match sees them. */
 export function matchSeats(doc: RoomDoc, mySeat: number): SeatConfig[] {
@@ -55,12 +82,8 @@ export function matchSeats(doc: RoomDoc, mySeat: number): SeatConfig[] {
   });
 }
 
-/** How long a room lives before its code can be reused (also in firestore.rules). */
+/** How long a room lives before its code can be reused. */
 export const ROOM_TTL_MS = 24 * 60 * 60 * 1000;
-
-export function isExpired(room: RoomDoc): boolean {
-  return Date.now() - room.createdAt > ROOM_TTL_MS;
-}
 
 export const ROOM_CODE_LENGTH = 3;
 
@@ -81,8 +104,7 @@ export function normalizeRoomCode(raw: string): string {
 const STATUS_RANK: Record<RoomStatus, number> = { waiting: 0, active: 1, finished: 2 };
 
 /**
- * Is `next` older than `prev`? Snapshots arrive from the listener, polls and
- * our own writes in any order, so a late one must never rewind the game.
+ * Is `next` older than `prev`? A late reply must never rewind the game.
  * Seats can come and go while waiting, so there the latest arrival wins.
  */
 export function isStale(prev: RoomDoc | null, next: RoomDoc): boolean {

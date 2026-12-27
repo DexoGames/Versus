@@ -4,7 +4,7 @@ import type { Match } from "../hooks/useMatch";
 import type { RoomHandle } from "./useRoom";
 
 /**
- * Glue between a Firestore room and a local useMatch, for strictly
+ * Glue between an online room and a local useMatch, for strictly
  * turn-ordered games (Gridlock, Spellout).
  *
  * Every peer re-validates the incoming move through the shared engine before

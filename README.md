@@ -41,42 +41,45 @@ npm run build    # tsc + vite build → dist/
 
 ## Online play
 
-CPU and hotseat modes work fully offline. Online rooms run on a free Firebase
-project (Firestore + Anonymous Auth). Setup is scripted:
+CPU and hotseat modes work fully offline. Online rooms run on Cloudflare: a
+Worker (`server/`) with one Durable Object per room, which holds the room and a
+WebSocket to each player. To play online while developing, run it alongside the
+site:
 
 ```bash
-npx firebase-tools login             # once; opens a browser
-node scripts/setup-online.mjs        # project, web app, DB, rules, auth, .env
+npm run rooms    # local room server on :8787, no account needed
 ```
 
-The script is idempotent and writes `.env`, which is committed on purpose: a
-Firebase web config is a set of public identifiers that ships in the site
-bundle anyway, so the deploy build simply reads it (no repo secrets needed).
-Access control lives in `firestore.rules`, and the project has no billing
-account, so nobody can run up charges with the key. Re-deploy rules after
-editing them with `npx firebase-tools deploy --only firestore`.
-
-- Rooms live at `rooms/{CODE}` and the code rides in the URL
-  (`/gridlock?room=CODE`): it's the share link, and a refresh re-seats you.
-  Codes are 3 characters (29,791 of them) and can be reused after 24 hours.
-- Sign-in is anonymous and per browser tab, so two tabs are two players.
-- Reads use a realtime listener backed by a light poll; writes are REST
-  transactions that retry until they land, so a dropped connection or a reload
-  at any point catches up by itself (`src/online/useRoom.ts`).
+- The room code rides in the URL (`/gridlock?room=CODE`): it's the share link,
+  and a refresh re-seats you. Codes are 3 characters (29,791 of them), and rooms
+  are deleted after 24 hours.
+- Each browser tab makes up its own secret, so two tabs are two players. Others
+  only ever see a hash of it (`src/online/player.ts`).
+- The connection mends itself and asks again for anything unanswered, and every
+  request is safe to repeat, so a dropped connection or a reload at any point
+  catches up by itself (`src/online/connection.ts`).
+- The server checks who may do what (`server/rooms.ts`). Every peer re-validates
+  incoming moves through its own engine, and Undercut bids use SHA-256
+  commit-reveal so nobody can peek.
 - Undercut needs `crypto.subtle`, which browsers only expose on https, so
   `index.html` redirects http visitors.
-- Every peer re-validates incoming moves through its own engine; Undercut bids
-  use SHA-256 commit-reveal so nobody can peek pre-reveal.
-- Rooms carry an `expireAt` (24 h) timestamp. Firestore TTL needs the paid
-  Blaze plan, so on Spark rooms simply stay (a few KB each, well inside the
-  free 1 GiB). On Blaze, add a `fieldOverrides` entry with `"ttl": true` for
-  `rooms.expireAt` in `firestore.indexes.json` and deploy to auto-delete them.
-- The Firebase SDK is dynamically imported, so offline visitors never
-  download it.
+- On the free plan, going over a daily limit stops online play until midnight
+  UTC. It never costs anything.
+
+### Putting the room server online
+
+```bash
+npx wrangler login       # once; opens a browser
+npm run rooms:deploy     # prints the server's address
+```
+
+The first time, put that address in `.env` as `VITE_ROOMS_URL`. It's public, so
+`.env` is committed. Deploy the server before any site that needs its changes.
+Only the sites in `ORIGINS` (`server/wrangler.jsonc`) may use it.
 
 ## Deploy
 
 GitHub Pages via `.github/workflows/deploy.yml` (build + test + publish
 `dist/`). `public/CNAME` pins `vs.dexo.games`; add a DNS CNAME record next to
 the existing `www` one. The build injects a strict CSP (extended with the
-Firebase hosts) and copies `index.html` → `404.html` so deep links resolve.
+room server) and copies `index.html` → `404.html` so deep links resolve.

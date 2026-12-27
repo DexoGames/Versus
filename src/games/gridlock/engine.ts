@@ -48,17 +48,6 @@ export const gridlockEngine: GameEngine<GridlockState, GridlockMove> = {
     return { over: true, winners: state.winners, reason: state.winReason };
   },
 
-  // Firestore rejects nested arrays, so chains (Point[][]) travel as
-  // [{ points: Point[] }].
-  serialize: (state) =>
-    ({
-      ...state,
-      chains: state.chains.map((points) => ({ points })),
-    }) as unknown as Json,
-  deserialize: (json) => {
-    const raw = json as unknown as Omit<GridlockState, "chains"> & {
-      chains: { points: Point[] }[];
-    };
-    return { ...raw, chains: raw.chains.map((c) => c.points) };
-  },
+  serialize: (state) => ({ ...state }) as unknown as Json,
+  deserialize: (json) => ({ ...json }) as unknown as GridlockState,
 };

@@ -1,15 +1,13 @@
 node_modules
 dist
 *.tsbuildinfo
-# .env is committed (public Firebase web config); overrides go here:
+# .env is committed (it only holds a public address); overrides go here:
 .env.local
 .env.*.local
 .DS_Store
 
-# Firebase CLI
-.firebase/
-firebase-debug.log
-firestore-debug.log
+# Rooms made while developing
+.wrangler/
 
 # Personal Claude Code permissions
 .claude/settings.local.json

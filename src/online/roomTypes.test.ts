@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { generateRoomCode, isExpired, isStale, matchSeats, ROOM_TTL_MS, type RoomDoc } from "./roomTypes";
+import { generateRoomCode, isStale, matchSeats, type RoomDoc } from "./roomTypes";
 
 const doc = (over: Partial<RoomDoc> = {}) =>
   ({ status: "active", round: 1, moveCount: 0, commits: {}, reveals: {}, ...over }) as RoomDoc;
@@ -26,11 +26,6 @@ describe("isStale", () => {
 describe("room codes", () => {
   it("are 3 characters", () => {
     expect(generateRoomCode()).toMatch(/^[A-Z2-9]{3}$/);
-  });
-
-  it("can be reused only once the room is a day old", () => {
-    expect(isExpired(doc({ createdAt: Date.now() - ROOM_TTL_MS + 5000 }))).toBe(false);
-    expect(isExpired(doc({ createdAt: Date.now() - ROOM_TTL_MS - 5000 }))).toBe(true);
   });
 });
 

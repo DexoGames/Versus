@@ -5,7 +5,7 @@ import { AccountButton } from "../../account/AccountButton";
 import { InviteFriends } from "../../account/InviteFriends";
 import { lobby, takeInvitee } from "../../account/party";
 import { identityOf, useAccount } from "../../account/useAccount";
-import { getDisplayName, setDisplayName } from "../../online/firebase";
+import { getDisplayName, setDisplayName } from "../../online/player";
 import { ROOM_CODE_LENGTH } from "../../online/roomTypes";
 import type { RoomHandle } from "../../online/useRoom";
 import { Button } from "../Button/Button";

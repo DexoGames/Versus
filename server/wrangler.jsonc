@@ -1,0 +1,14 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "versus-rooms",
+  "main": "index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "send_metrics": false,
+  // Sites allowed to open rooms, separated by spaces. `npm run rooms` allows any.
+  "vars": { "ORIGINS": "https://vs.dexo.games" },
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }] },
+  // The free plan only has the SQLite kind.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
+}

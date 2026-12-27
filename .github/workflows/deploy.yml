@@ -18,14 +18,16 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    # Firebase web config comes from the committed .env (public identifiers).
-    # Don't set VITE_FIREBASE_* here: env vars override .env, even when empty.
+    # The room server's address comes from the committed .env. Don't set
+    # VITE_ROOMS_URL here: env vars override .env, even when empty.
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
+      - name: Check online play has a server
+        run: grep -q '^VITE_ROOMS_URL=https://' .env
       - run: npm ci
       - run: npm test
       - run: npm run build

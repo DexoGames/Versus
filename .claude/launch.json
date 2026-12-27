@@ -12,6 +12,15 @@
       "autoPort": true
     },
     {
+      "name": "versus-rooms",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "rooms"
+      ],
+      "port": 8787
+    },
+    {
       "name": "versus-prod-preview",
       "runtimeExecutable": "npm",
       "runtimeArgs": [
