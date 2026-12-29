@@ -36,14 +36,16 @@ export interface DifficultyInfo {
   label: string;
   /** CPU persona name, carried over from the Unity build's named AIs. */
   persona: string;
+  /** Who joins them when there's more than one CPU. */
+  friends: [string, string, string];
 }
 
-/** One tier per difficulty. `persona` is the CPU's name everywhere it shows. */
+/** One tier per difficulty. */
 export const DIFFICULTIES: DifficultyInfo[] = [
-  { level: 1, label: "Easy", persona: "Richard" },
-  { level: 2, label: "Medium", persona: "Paul" },
-  { level: 3, label: "Hard", persona: "John" },
-  { level: 4, label: "Extreme", persona: "George" },
+  { level: 1, label: "Easy", persona: "Richard", friends: ["Harry", "Randy", "Barbara"] },
+  { level: 2, label: "Medium", persona: "Paul", friends: ["Linda", "Denny", "Jane"] },
+  { level: 3, label: "Hard", persona: "John", friends: ["Yoko", "Stuart", "Julian"] },
+  { level: 4, label: "Extreme", persona: "George", friends: ["Bob", "Pattie", "Ravi"] },
 ];
 
 export function difficultyInfo(level: Difficulty): DifficultyInfo {
@@ -70,10 +72,7 @@ export function localSeats(mode: string, difficulty: Difficulty, playerCount: nu
   if (mode !== "cpu") {
     return Array.from({ length: playerCount }, (_, i) => ({ kind: "human", name: `Player ${i + 1}` }));
   }
-  const { persona } = difficultyInfo(difficulty);
-  const seats: SeatConfig[] = [{ kind: "human", name: "You" }];
-  for (let i = 1; i < playerCount; i++) {
-    seats.push({ kind: "cpu", name: playerCount > 2 ? `${persona} ${i}` : persona, difficulty });
-  }
-  return seats;
+  const { persona, friends } = difficultyInfo(difficulty);
+  const cpus = [persona, ...friends].slice(0, playerCount - 1);
+  return [{ kind: "human", name: "You" }, ...cpus.map((name): SeatConfig => ({ kind: "cpu", name, difficulty }))];
 }
