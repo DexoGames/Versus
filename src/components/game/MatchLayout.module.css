@@ -26,11 +26,7 @@
     flex: 1;
     align-items: center;
     justify-content: center;
-    background: var(--accent-dark);
-    --black-soft: var(--accent-dark);
-    --black-soft-2: color-mix(in srgb, var(--accent-dark) 82%, var(--bone));
-    --line-on-black: var(--black-soft-2);
-    --bone-dim: color-mix(in srgb, var(--accent-dark) 34%, var(--bone));
+    background: var(--black-soft);
     clip-path: var(--wonk-big);
     padding: 28px;
 }

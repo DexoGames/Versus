@@ -17,11 +17,3 @@
     color: var(--player-1);
     transform: translateY(0.05em);
 }
-
-:global([data-logo="2"]) .logo span { color: var(--bone); }
-:global([data-logo="2"]) .logo span:last-child { color: var(--orange); }
-:global([data-logo="3"]) .logo { padding: 0.18em 0.32em 0.22em; background: var(--orange); clip-path: polygon(0 8%, 100% 0, 97% 100%, 3% 92%); }
-:global([data-logo="3"]) .logo span:nth-child(n) { color: var(--ink); }
-:global([data-logo="4"]) .logo { display: flex; }
-:global([data-logo="4"]) .logo span { padding: 0.16em 0.16em 0.2em 0.26em; background: var(--player-0); color: var(--ink); clip-path: polygon(0 6%, 100% 0, 88% 100%, 4% 96%); transform: none; }
-:global([data-logo="4"]) .logo span:last-child { margin-left: -0.02em; padding: 0.16em 0.26em 0.2em 0.18em; background: var(--player-1); clip-path: polygon(12% 0, 97% 5%, 100% 95%, 0 100%); }

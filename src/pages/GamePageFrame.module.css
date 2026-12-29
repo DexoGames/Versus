@@ -106,37 +106,6 @@
     }
 }
 
-/* ---------- lobby 2: a poster across the top, blocks underneath ---------- */
-@media (min-width: 901px) {
-    :global([data-lobby="2"]) .lobby {
-        grid-template-columns: minmax(28px, 1fr) minmax(0, 390px) minmax(0, 800px) minmax(28px, 1fr);
-        grid-template-rows: auto 1fr;
-    }
-    :global([data-lobby="2"]) .lobby::before { grid-area: 1 / 1 / 2 / 5; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 40px), 0 100%); }
-    :global([data-lobby="2"]) .poster { grid-area: 1 / 2 / 2 / 4; display: grid; grid-template-columns: 1fr 300px; align-items: center; padding: 14px 0 44px; }
-    :global([data-lobby="2"]) .title h1 { font-size: clamp(4.6rem, min(9.4vw, 17vh), 8.6rem); }
-    :global([data-lobby="2"]) .scene { height: 132px; margin: 0; justify-self: end; }
-    :global([data-lobby="2"]) .rules { grid-area: 2 / 2 / 3 / 3; align-self: start; margin: 22px 0 40px; padding: 22px 24px 26px; background: var(--bone); color: var(--ink); clip-path: var(--wonk-big); }
-    :global([data-lobby="2"]) .setup > div { gap: 18px; }
-    :global([data-lobby="2"]) .setup { grid-area: 2 / 3 / 3 / 4; justify-content: flex-start; gap: 18px; padding: 14px 0 28px 40px; }
-}
-
-/* ---------- lobby 3: the whole page in the game's colour ---------- */
-:global([data-lobby="3"]) .lobby { background: var(--accent); }
-:global([data-lobby="3"]) .setup { --line-on-black: #3a312e; }
-@media (min-width: 901px) {
-    :global([data-lobby="3"]) .lobby { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); }
-    :global([data-lobby="3"]) .lobby::before { content: none; }
-    :global([data-lobby="3"]) .poster, :global([data-lobby="3"]) .rules { padding-right: 20px; }
-    :global([data-lobby="3"]) .title h1 { font-size: clamp(4rem, 8.6vw, 8.6rem); }
-    :global([data-lobby="3"]) .setup { align-self: center; margin: 20px clamp(20px, 3vw, 48px) 20px 0; width: auto; padding: 34px 36px 38px; background: var(--black); clip-path: polygon(0 6px, 100% 0, calc(100% - 4px) 100%, 4px calc(100% - 4px)); }
-}
-@media (max-width: 900px) {
-    :global([data-lobby="3"]) .setup { margin: -6px 10px 0; width: auto; padding: 24px 14px 26px; background: var(--black); clip-path: polygon(0 6px, 100% 0, calc(100% - 4px) 100%, 4px calc(100% - 4px)); }
-    :global([data-lobby="3"]) .poster { padding-bottom: 20px; }
-    :global([data-lobby="3"]) .rules { margin-top: 0; padding-top: 24px; }
-}
-
 /* ---- match ---- */
 .match {
     display: flex;

@@ -2,13 +2,10 @@ import type { GameInfo } from "../../data/games";
 import { cx } from "../../lib/cx";
 import styles from "./Scene.module.css";
 
-const COLS = [0, 60, 120, 180, 240, 300, 360, 420, 480];
-const ROWS = [0, 60, 120, 180, 240, 300, 360];
-
 /** A picture of each game being played. Takes its colours from --tile, --hot and so on (Scene.module.css). */
 export function Scene({ game, onColour }: { game: GameInfo["id"]; onColour?: boolean }) {
   return (
-    <svg className={cx(styles.scene, onColour && styles.onColour)} viewBox="-12 -12 504 384" aria-hidden="true">
+    <svg className={cx(styles.scene, onColour && styles.onColour)} viewBox={game === "gridlock" ? "-15 -15 390 390" : "-12 -12 504 384"} aria-hidden="true">
       {game === "gridlock" && <Gridlock />}
       {game === "spellout" && <Spellout />}
       {game === "undercut" && <Undercut />}
@@ -16,19 +13,34 @@ export function Scene({ game, onColour }: { game: GameInfo["id"]; onColour?: boo
   );
 }
 
+const DOTS = [0, 1, 2, 3, 4, 5];
+const GAP = 72;
+
+/** A real position, 33 moves into a game between two CPUs: level on 5 each and fighting over the middle. */
 function Gridlock() {
   return (
     <>
+      <path className={styles.grid} d={DOTS.map((i) => `M${i * GAP} 0V360M0 ${i * GAP}H360`).join("")} />
+      <path className={styles.landA} d="M288 360L216 360L216 288L216 216L288 216L360 216L360 288L288 288ZM216 216L144 216L144 144L216 144L288 144L288 216Z" />
+      <path className={styles.landB} d="M0 0L72 0L144 0L144 72L144 144L72 144L72 72L0 72ZM216 72L216 0L288 0L288 72ZM216 144L216 72L144 72L144 144Z" />
+      <path className={styles.lineA} pathLength="1" d="M360 360L288 360L288 288L360 288L360 216L288 216L216 216L216 288L216 360L288 360L216 288L288 288L288 216L288 144L216 144L144 144L144 216L216 216" />
+      <path className={styles.lineB} pathLength="1" d="M0 0L0 72L72 72L72 144L144 144L144 72L144 0L72 0L0 0L72 72L144 72L216 72L288 72L288 0L216 0L216 72L216 144" />
       <path
-        className={styles.grid}
-        d={COLS.map((x) => `M${x} 0V360`).join("") + ROWS.map((y) => `M0 ${y}H480`).join("")}
+        className={styles.dots}
+        d={DOTS.flatMap((x) => DOTS.map((y) => `M${x * GAP - 4} ${y * GAP - 4}h8v8h-8z`)).join("")}
       />
-      <path className={styles.landA} d="M60 180H240V240L180 300H60Z" />
-      <path className={styles.landB} d="M300 60H420V180H360L300 120Z" />
-      <path className={styles.lineA} pathLength="1" d="M0 360L60 300V180H240V240L180 300H60" />
-      <path className={styles.lineB} pathLength="1" d="M480 0L420 60V180H360L300 120V60H420" />
-      <circle className={styles.headA} cx="60" cy="300" r="15" />
-      <circle className={styles.headB} cx="420" cy="60" r="15" />
+      <Head className={styles.headA} x={216} y={216} />
+      <Head className={styles.headB} x={216} y={144} />
+    </>
+  );
+}
+
+/** Where a player's line has got to, ringed as it is on the board. */
+function Head({ className, x, y }: { className: string; x: number; y: number }) {
+  return (
+    <>
+      <rect className={styles.ring} x={x - 13} y={y - 13} width="26" height="26" />
+      <rect className={className} x={x - 8} y={y - 8} width="16" height="16" />
     </>
   );
 }

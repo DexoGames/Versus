@@ -1,5 +1,6 @@
 .scene {
     --tile: color-mix(in srgb, var(--dark, var(--black-soft)) 84%, var(--bone));
+    --dot: color-mix(in srgb, var(--dark, var(--black-soft)) 40%, var(--bone-dim));
     --one: var(--player-0);
     --two: var(--player-1);
     --tile-ink: var(--bone);
@@ -17,6 +18,7 @@
     --tile: var(--ink);
     --hot: var(--bone);
     --grid: rgba(22, 18, 17, 0.3);
+    --dot: rgba(22, 18, 17, 0.55);
     --one: var(--ink);
     --two: var(--bone);
 }
@@ -24,7 +26,7 @@
 .grid {
     fill: none;
     stroke: var(--grid);
-    stroke-width: 3;
+    stroke-width: 2;
 }
 
 .landA { fill: var(--one); opacity: 0.32; }
@@ -33,7 +35,8 @@
 .lineA,
 .lineB {
     fill: none;
-    stroke-width: 13;
+    stroke-width: 7;
+    stroke-linecap: square;
     stroke-linejoin: miter;
     stroke-dasharray: 1 1;
     animation: draw 1.1s cubic-bezier(0.5, 0, 0.2, 1) backwards;
@@ -41,6 +44,10 @@
 
 .lineA { stroke: var(--one); }
 .lineB { stroke: var(--two); animation-delay: 0.25s; }
+.dots { fill: var(--dot); }
+
+.ring { fill: none; stroke: var(--dot); stroke-width: 3; }
+
 .headA { fill: var(--one); }
 .headB { fill: var(--two); }
 

@@ -33,12 +33,12 @@
 
     /* --- game theme colours: identity of each game's chrome. Kept
        deliberately separate from the player palette below. --- */
-    --game-gridlock: #ff6038; /* orange */
+    --game-gridlock: #df414f; /* red, a touch purple */
     --game-spellout: #55a3dc; /* blue */
     --game-undercut: #5dab66; /* green */
 
     /* the same, dark enough to sit behind a picture */
-    --dark-gridlock: #3a1b12;
+    --dark-gridlock: #371619;
     --dark-spellout: #172a38;
     --dark-undercut: #1b2f1c;
 
@@ -66,16 +66,14 @@
     --accent-deep: var(--orange-deep);
     --accent-ink: var(--orange-ink);
     --accent-soft: rgba(255, 96, 56, 0.1);
-    --accent-dark: var(--dark-gridlock);
 }
 
 /* Each game recolours the chrome: nav underline, primary CTA, key highlights. */
 .theme-gridlock {
     --accent: var(--game-gridlock);
-    --accent-deep: #d94a24;
+    --accent-deep: #b9303d;
     --accent-ink: var(--ink);
-    --accent-soft: rgba(255, 96, 56, 0.1);
-    --accent-dark: var(--dark-gridlock);
+    --accent-soft: rgba(223, 65, 79, 0.1);
 }
 
 .theme-spellout {
@@ -83,7 +81,6 @@
     --accent-deep: #3d86ba;
     --accent-ink: var(--ink);
     --accent-soft: rgba(85, 163, 220, 0.1);
-    --accent-dark: var(--dark-spellout);
 }
 
 .theme-undercut {
@@ -91,7 +88,6 @@
     --accent-deep: #468c4f;
     --accent-ink: var(--ink);
     --accent-soft: rgba(93, 171, 102, 0.12);
-    --accent-dark: var(--dark-undercut);
 }
 
 /* Gridlock review grades: fixed meanings, clear of the players' rose and teal */
