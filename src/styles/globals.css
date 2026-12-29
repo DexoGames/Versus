@@ -1,76 +1,97 @@
 :root {
     /* --- single fixed palette --- */
-    --orange: #ff5a36;
-    --orange-deep: #cf4a25;
-    --orange-ink: #2a0f06; /* text on orange */
+    --orange: #ff6038;
+    --orange-deep: #d94a24;
+    --orange-ink: var(--ink); /* text on orange */
 
-    --black: #0d0d0d;
-    --black-soft: #171717; /* raised surfaces on black */
+    --black: #161211;
+    --black-soft: #241e1c; /* raised surfaces on black */
+    --black-soft-2: #3a312e;
 
-    --ink: #14130f; /* text on cream */
-    --bone: #ece6db; /* text on black */
-    --bone-dim: #8f897c; /* muted text on black */
+    --ink: #161211; /* text on cream */
+    --bone: #f4e8d6; /* text on black */
+    --bone-dim: #a99c91; /* muted text on black */
 
-    --line-on-black: rgba(236, 230, 219, 0.10);
+    --line-on-black: #3a312e;
+
+    /* slightly crooked blocks, as on dexo.games */
+    --wonk: polygon(0 1.5px, 100% 0, calc(100% - 1.5px) 100%, 1px calc(100% - 1px));
+    --wonk-2: polygon(1px 0, 100% 1.5px, calc(100% - 1px) calc(100% - 1px), 0 100%);
+    /* for small things: tiles, keys, numbers */
+    --wonk-small: polygon(0 1px, 100% 0, calc(100% - 0.7px) 100%, 0.4px calc(100% - 0.6px));
+    --wonk-small-2: polygon(0.5px 0, 100% 0.9px, calc(100% - 0.4px) calc(100% - 0.6px), 0 100%);
+    --wonk-big: polygon(0 3px, 100% 0, calc(100% - 2.5px) 100%, 2.5px calc(100% - 2px));
+    --wonk-big-2: polygon(2.5px 0, 100% 3px, calc(100% - 2px) calc(100% - 2.5px), 0 100%);
 
     /* gold award accent */
-    --gold: #e8b923;
+    --gold: #ffc94d;
 
-    --font-display: "Archivo Black", "Arial Black", system-ui, sans-serif;
-    --font-mono: "JetBrains Mono", ui-monospace, "Courier New", monospace;
+    --bar: 56px; /* top bar height */
+
+    --font-display: "Dexo", "Arial Black", system-ui, sans-serif;
+    --font-text: "Nunito", system-ui, sans-serif;
 
     /* --- game theme colours: identity of each game's chrome. Kept
        deliberately separate from the player palette below. --- */
-    --game-gridlock: #ff5a36; /* orange */
-    --game-spellout: #3aabff; /* blue */
-    --game-undercut: #3f9c62; /* muted forest green */
+    --game-gridlock: #ff6038; /* orange */
+    --game-spellout: #55a3dc; /* blue */
+    --game-undercut: #5dab66; /* green */
+
+    /* the same, dark enough to sit behind a picture */
+    --dark-gridlock: #3a1b12;
+    --dark-spellout: #172a38;
+    --dark-undercut: #1b2f1c;
 
     /* --- per-player palette: distinct from every game theme so a player's
        chain/token never blends into the page accent --- */
-    --player-0: #ff4f81; /* rose */
-    --player-1: #35d0be; /* teal */
-    --player-2: #b06bff; /* violet */
-    --player-3: #ffc83a; /* amber */
+    --player-0: #f9558a; /* rose */
+    --player-1: #41ccbb; /* teal */
+    --player-2: #ae78f5; /* violet */
+    --player-3: #ffc94d; /* amber */
 
     /* --- lobby semantic colours (fixed, theme-independent) so the setup
        screen isn't a wall of one colour --- */
-    --mode-cpu: #b06bff;    /* the machine */
-    --mode-hotseat: #ff8a3a; /* shared couch */
-    --mode-online: #35d0be;  /* the wire */
+    --mode-cpu: #a987ec;    /* the machine */
+    --mode-hotseat: #f59a4c; /* shared couch */
+    --mode-online: #49c5b6;  /* the wire */
 
     /* difficulty ramp: calm green climbing to alarm red */
-    --diff-1: #46c46a;
-    --diff-2: #d9c02e;
-    --diff-3: #ff8a3a;
-    --diff-4: #ff4d4d;
+    --diff-1: #6cc276;
+    --diff-2: #e9c04a;
+    --diff-3: #f58f45;
+    --diff-4: #f0574d;
 
     /* --- per-game accent theme (hub default = orange) --- */
-    --accent: var(--game-gridlock);
+    --accent: var(--orange);
     --accent-deep: var(--orange-deep);
     --accent-ink: var(--orange-ink);
-    --accent-soft: rgba(255, 90, 54, 0.09);
+    --accent-soft: rgba(255, 96, 56, 0.1);
+    --accent-dark: var(--dark-gridlock);
 }
 
 /* Each game recolours the chrome: nav underline, primary CTA, key highlights. */
 .theme-gridlock {
     --accent: var(--game-gridlock);
-    --accent-deep: #cf4a25;
-    --accent-ink: #2a0f06;
-    --accent-soft: rgba(255, 90, 54, 0.10);
+    --accent-deep: #d94a24;
+    --accent-ink: var(--ink);
+    --accent-soft: rgba(255, 96, 56, 0.1);
+    --accent-dark: var(--dark-gridlock);
 }
 
 .theme-spellout {
     --accent: var(--game-spellout);
-    --accent-deep: #2a85cc;
-    --accent-ink: #061625;
-    --accent-soft: rgba(58, 171, 255, 0.10);
+    --accent-deep: #3d86ba;
+    --accent-ink: var(--ink);
+    --accent-soft: rgba(85, 163, 220, 0.1);
+    --accent-dark: var(--dark-spellout);
 }
 
 .theme-undercut {
     --accent: var(--game-undercut);
-    --accent-deep: #2d7449;
-    --accent-ink: #ecf7f0; /* light text — the green is dark enough to need it */
-    --accent-soft: rgba(63, 156, 98, 0.12);
+    --accent-deep: #468c4f;
+    --accent-ink: var(--ink);
+    --accent-soft: rgba(93, 171, 102, 0.12);
+    --accent-dark: var(--dark-undercut);
 }
 
 /* Gridlock review grades: fixed meanings, clear of the players' rose and teal */
@@ -88,14 +109,16 @@
     --dx-bg: var(--black-soft);
     --dx-ink: var(--bone);
     --dx-soft: var(--bone-dim);
-    --dx-line: rgba(236, 230, 219, 0.22);
+    --dx-line: var(--black-soft-2);
     --dx-accent: var(--orange);
     --dx-bad: #ff7a6b;
     --dx-radius: 0px;
     --dx-pic: 0px;
-    --dx-border: 2px solid var(--orange);
-    --dx-font: var(--font-mono);
-    --dx-head: 400 1.5rem/1.15 var(--font-display);
+    --dx-border: 0;
+    --dx-clip: var(--wonk-big);
+    --dx-button-clip: var(--wonk);
+    --dx-font: var(--font-text);
+    --dx-head: 400 1.7rem/1.1 var(--font-display);
 }
 
 * {
@@ -112,7 +135,7 @@ html {
 }
 
 body {
-    font-family: var(--font-mono);
+    font-family: var(--font-text);
     background: var(--black);
     color: var(--ink);
     line-height: 1.6;
@@ -121,37 +144,24 @@ body {
     text-rendering: optimizeLegibility;
 }
 
-/* --- self-hosted fonts (SIL OFL) --- */
+/* --- self-hosted fonts (SIL OFL), sized to match dexo.games --- */
 @font-face {
-    font-family: "Archivo Black";
-    src: url("/fonts/archivo-black-400.woff2") format("woff2");
+    font-family: "Dexo";
+    src: url("/fonts/darker-grotesque-900.woff2") format("woff2");
     font-weight: 400;
-    font-style: normal;
     font-display: swap;
+    size-adjust: 131%;
+    ascent-override: 66%;
+    descent-override: 10%;
+    line-gap-override: 0%;
 }
 
 @font-face {
-    font-family: "JetBrains Mono";
-    src: url("/fonts/jetbrains-mono-400.woff2") format("woff2");
-    font-weight: 400;
-    font-style: normal;
+    font-family: "Nunito";
+    src: url("/fonts/nunito-variable.woff2") format("woff2");
+    font-weight: 200 1000;
     font-display: swap;
-}
-
-@font-face {
-    font-family: "JetBrains Mono";
-    src: url("/fonts/jetbrains-mono-500.woff2") format("woff2");
-    font-weight: 500;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "JetBrains Mono";
-    src: url("/fonts/jetbrains-mono-700.woff2") format("woff2");
-    font-weight: 700;
-    font-style: normal;
-    font-display: swap;
+    size-adjust: 109%;
 }
 
 img {
@@ -160,6 +170,18 @@ img {
 
 button {
     font-family: inherit;
+}
+
+h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    line-height: 1;
+}
+
+:focus-visible {
+    outline: 3px solid var(--bone);
+    outline-offset: 2px;
 }
 
 .page-wrapper {

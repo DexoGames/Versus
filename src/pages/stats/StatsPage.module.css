@@ -4,10 +4,32 @@
     min-height: 100vh;
 }
 
-.section {
-    padding-bottom: 72px;
-    font-family: var(--font-mono);
+.wide {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding-inline: clamp(18px, 4vw, 40px);
 }
+
+.section { padding-top: 4px; padding-bottom: 64px; color: var(--bone); }
+
+/* a strip of the site's orange, with the headline numbers on it */
+.poster {
+    padding: 26px 0 48px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 26px), 0 100%);
+}
+
+.poster .wide {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 22px 60px;
+}
+
+.poster h1 { font-size: clamp(4rem, 10vw, 8rem); letter-spacing: -0.05em; }
 
 .guest {
     display: flex;
@@ -15,13 +37,13 @@
     flex-wrap: wrap;
     gap: 4px 16px;
     margin-top: 16px;
-    font-size: 0.8rem;
+    font-size: 0.96rem;
     color: var(--bone-dim);
 }
 
 .signIn button {
     min-height: 44px;
-    font-weight: 700;
+    font-weight: 800;
     color: var(--accent);
 }
 
@@ -32,7 +54,7 @@
 .loading,
 .failed {
     padding: 40px 0;
-    font-size: 0.85rem;
+    font-size: 1.02rem;
     color: var(--bone-dim);
 }
 
@@ -47,8 +69,8 @@
 .headline {
     display: flex;
     flex-wrap: wrap;
-    gap: 28px 56px;
-    margin-top: 36px;
+    gap: 20px 40px;
+    margin-bottom: 8px;
 }
 
 .figure {
@@ -60,21 +82,19 @@
 
 .figureValue {
     font-family: var(--font-display);
+    letter-spacing: -0.02em;
     font-size: 2.6rem;
     line-height: 1;
 }
 
 .figureValue i {
-    margin-left: 10px;
+    margin-left: 8px;
     font-size: 1.5rem;
-    color: var(--accent);
 }
 
 .figureLabel,
-.highlightLabel {
-    font-size: 0.72rem;
-    color: var(--bone-dim);
-}
+.highlightLabel { font-size: 0.92rem; font-weight: 800; }
+.highlightLabel { color: var(--bone-dim); }
 
 .form {
     display: flex;
@@ -88,25 +108,14 @@
     display: grid;
     place-items: center;
     width: 26px;
-    height: 26px;
+    height: 28px;
     font-family: var(--font-display);
-    font-size: 0.72rem;
+    font-size: 1.05rem;
 }
 
-.win {
-    background: var(--bone);
-    color: var(--black);
-}
-
-.loss {
-    border: 1.5px dashed var(--bone-dim);
-    color: var(--bone-dim);
-}
-
-.draw {
-    background: rgba(236, 230, 219, 0.2);
-    color: var(--bone);
-}
+.win { background: var(--ink); color: var(--accent); clip-path: var(--wonk); }
+.loss { border: 2px dashed currentColor; opacity: 0.7; }
+.draw { background: rgba(22, 18, 17, 0.25); }
 
 /* ---- blocks ---- */
 
@@ -114,14 +123,7 @@
     margin-top: 44px;
 }
 
-.blockTitle {
-    margin-bottom: 14px;
-    font-weight: 700;
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    color: var(--accent);
-}
+.blockTitle { margin-bottom: 14px; font-size: 1.7rem; }
 
 /* ---- CPUs ---- */
 
@@ -132,62 +134,56 @@
 }
 
 .cpu {
-    padding: 16px 16px 8px;
+    padding: 0 16px 8px;
     background: var(--black-soft);
-    border: 2px solid var(--line-on-black);
-    border-top: 4px solid var(--tier);
+    clip-path: var(--wonk-big);
 }
 
 .cpuHead {
     display: flex;
     align-items: center;
     gap: 12px;
-    margin-bottom: 10px;
+    margin: 0 -16px 6px;
+    padding: 13px 16px 11px;
+    background: var(--tier);
+    color: var(--ink);
 }
 
 .cpuHead h4 {
     font-family: var(--font-display);
-    font-size: 1.05rem;
+    letter-spacing: -0.02em;
+    font-size: 1.5rem;
     font-weight: 400;
     line-height: 1.2;
 }
 
-.cpuHead div > span {
-    font-size: 0.72rem;
-    color: var(--bone-dim);
-}
+.cpuHead div > span { font-size: 0.92rem; font-weight: 700; }
 
 .robot,
 .tile {
     display: grid;
     place-items: center;
     flex-shrink: 0;
-    border: 1.5px dashed currentColor;
+    border: 2px dashed currentColor;
 }
 
 .robot {
     width: 42px;
     height: 42px;
     font-size: 1.1rem;
-    color: var(--tier);
 }
 
 .tile {
     width: 26px;
     height: 26px;
-    font-size: 0.72rem;
+    font-size: 0.86rem;
     color: color-mix(in srgb, var(--game) 60%, var(--bone-dim));
 }
 
 .robot.beaten,
-.tile.beaten {
-    border: 0;
-    color: var(--black);
-}
+.tile.beaten { border: 0; color: var(--ink); clip-path: var(--wonk-big); }
 
-.robot.beaten {
-    background: var(--tier);
-}
+.robot.beaten { background: var(--ink); color: var(--tier); }
 
 .tile.beaten {
     background: var(--game);
@@ -198,8 +194,7 @@
     align-items: center;
     gap: 10px;
     min-height: 44px;
-    border-top: 1px solid var(--line-on-black);
-    font-size: 0.8rem;
+    font-size: 0.96rem;
     color: var(--bone);
     text-decoration: none;
 }
@@ -213,7 +208,7 @@
 }
 
 .play {
-    font-size: 0.65rem;
+    font-size: 0.82rem;
     color: var(--bone-dim);
 }
 
@@ -236,28 +231,26 @@
     flex-direction: column;
     gap: 22px;
     min-width: 0;
-    padding: 20px;
-    border: 2px solid var(--line-on-black);
-    border-top: 4px solid var(--game);
+    padding: 0 20px 24px;
+    background: var(--dark);
+    clip-path: var(--wonk-big);
 }
 
 .game h3 {
-    font-family: var(--font-display);
-    font-size: 1.15rem;
-    font-weight: 400;
-    text-transform: uppercase;
+    margin: 0 -20px;
+    padding: 16px 20px 13px;
+    background: var(--game);
+    color: var(--ink);
+    font-size: 2rem;
+    letter-spacing: -0.04em;
 }
 
-.game h3 i {
-    margin-right: 6px;
-    font-size: 1rem;
-    color: var(--game);
-}
+.game h3 i { margin-right: 8px; font-size: 1.3rem; }
 
 .bar {
     display: flex;
     gap: 2px;
-    height: 8px;
+    height: 12px;
 }
 
 .bar > span {
@@ -274,12 +267,12 @@
 }
 
 .lossPart {
-    background: rgba(236, 230, 219, 0.14);
+    background: rgba(244, 232, 214, 0.14);
 }
 
 .count {
     margin-top: 8px;
-    font-size: 0.78rem;
+    font-size: 0.94rem;
 }
 
 .firstGame {
@@ -287,8 +280,8 @@
     align-items: center;
     gap: 10px;
     min-height: 44px;
-    font-size: 0.85rem;
-    font-weight: 700;
+    font-size: 1.02rem;
+    font-weight: 800;
     color: var(--game);
     text-decoration: none;
 }
@@ -306,6 +299,7 @@
 
 .big {
     font-family: var(--font-display);
+    letter-spacing: -0.02em;
     font-size: 1.7rem;
     line-height: 1;
 }
@@ -325,7 +319,7 @@
     display: flex;
     align-items: center;
     gap: 16px;
-    font-weight: 700;
+    font-weight: 800;
 }
 
 .sketch {
@@ -356,9 +350,10 @@
     flex: 0 1 32px;
     min-width: 0;
     aspect-ratio: 4 / 5;
-    border: 2px solid var(--line-on-black);
-    border-bottom-color: var(--game);
+    background: color-mix(in srgb, var(--dark) 82%, var(--bone));
+    border-bottom: 4px solid var(--game);
     font-family: var(--font-display);
+    letter-spacing: -0.02em;
     font-size: clamp(0.6rem, 1.2vw, 1rem);
     text-transform: uppercase;
 }
@@ -379,11 +374,11 @@
 .pickBar {
     display: block;
     min-height: 2px;
-    background: color-mix(in srgb, var(--game) 55%, var(--black));
+    background: color-mix(in srgb, var(--game) 45%, var(--dark));
 }
 
 .pickNumber {
-    font-size: 0.72rem;
+    font-size: 0.86rem;
     text-align: center;
     color: var(--bone-dim);
 }
@@ -394,7 +389,7 @@
 }
 
 .topPick .pickNumber {
-    font-weight: 700;
+    font-weight: 800;
     color: var(--bone);
 }
 
@@ -418,7 +413,7 @@
     align-items: center;
     gap: 14px;
     min-height: 56px;
-    font-size: 0.85rem;
+    font-size: 1.02rem;
 }
 
 .rival img {
@@ -433,6 +428,7 @@
 
 .rival b {
     font-family: var(--font-display);
+    letter-spacing: -0.02em;
     font-weight: 400;
     text-align: center;
     color: var(--bone-dim);
@@ -443,11 +439,11 @@
 }
 
 .tug .lossPart {
-    background: rgba(236, 230, 219, 0.45);
+    background: rgba(244, 232, 214, 0.45);
 }
 
 .tug .drawPart {
-    background: rgba(236, 230, 219, 0.14);
+    background: rgba(244, 232, 214, 0.14);
 }
 
 /* ---- calendar ---- */
@@ -500,7 +496,7 @@
     }
 
     .word > span {
-        font-size: 0.85rem;
+        font-size: 1.02rem;
     }
 }
 
@@ -520,7 +516,12 @@
     }
 
     .cpu {
-        padding: 12px 10px 4px;
+        padding: 0 10px 4px;
+    }
+
+    .cpuHead {
+        margin: 0 -10px 4px;
+        padding: 11px 10px 9px;
     }
 
     .robot {
@@ -531,7 +532,7 @@
 
     .cpuGame {
         gap: 8px;
-        font-size: 0.72rem;
+        font-size: 0.86rem;
     }
 
     .rival {

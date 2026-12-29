@@ -103,193 +103,182 @@ export function LobbyShell({
   const quietly = (p: Promise<void>) => void p.catch(() => {});
 
   return (
-    <div className={styles.lobby}>
-      <div className={styles.rules}>
-        <h3 className={styles.rulesTitle}>How to play</h3>
-        <ul className={styles.rulesList}>
-          {game.howToPlay.map((line, i) => (
-            <li key={i}>{line}</li>
-          ))}
-        </ul>
+    <div className={styles.setup}>
+      <div className={styles.modes}>
+        {(Object.keys(MODE_META) as LobbyMode[]).map((m) => (
+          <button
+            key={m}
+            type="button"
+            className={cx(styles.mode, mode === m && styles.modeSelected)}
+            style={{ ["--mode-color" as string]: MODE_META[m].color }}
+            onClick={() => onModeChange(m)}
+          >
+            <span className={styles.modeIcon}>
+              <i className={`fas ${MODE_META[m].icon}`}></i>
+            </span>
+            <span className={styles.modeLabel}>{MODE_META[m].label}</span>
+            <span className={styles.modeHint}>{MODE_META[m].hint}</span>
+          </button>
+        ))}
       </div>
 
-      <div className={styles.setup}>
-        <div className={styles.modes}>
-          {(Object.keys(MODE_META) as LobbyMode[]).map((m) => (
-            <button
-              key={m}
-              type="button"
-              className={cx(styles.mode, mode === m && styles.modeSelected)}
-              style={{ ["--mode-color" as string]: MODE_META[m].color }}
-              onClick={() => onModeChange(m)}
-            >
-              <span className={styles.modeIcon}>
-                <i className={`fas ${MODE_META[m].icon}`}></i>
-              </span>
-              <span className={styles.modeLabel}>{MODE_META[m].label}</span>
-              <span className={styles.modeHint}>{MODE_META[m].hint}</span>
-            </button>
-          ))}
+      {mode === "cpu" && (
+        <div className={styles.block}>
+          <h4 className={styles.blockTitle}>Opponent</h4>
+          <DifficultyPicker value={difficulty} onChange={onDifficultyChange} />
         </div>
+      )}
 
-        {mode === "cpu" && (
-          <div className={styles.block}>
-            <h4 className={styles.blockTitle}>Opponent</h4>
-            <DifficultyPicker value={difficulty} onChange={onDifficultyChange} />
+      {mode !== "online" && settings && (
+        <div className={styles.block}>
+          <h4 className={styles.blockTitle}>Settings</h4>
+          {settings}
+        </div>
+      )}
+
+      {mode !== "online" && (
+        <div className={styles.startRow}>
+          <Button onClick={onStart} className={styles.start}>
+            <i className="fas fa-play"></i> Start game
+          </Button>
+        </div>
+      )}
+
+      {mode === "online" && !room.configured && (
+        <div className={styles.block}>
+          <p className={styles.offlineNote}>
+            Online coming soon!
+          </p>
+        </div>
+      )}
+
+      {mode === "online" && room.configured && !room.room && (
+        <div className={styles.block}>
+          <h4 className={styles.blockTitle}>Playing as</h4>
+          <div className={styles.playingAs}>
+            {account !== undefined && !account?.username && (
+              <input
+                className={cx(styles.input, styles.guestName)}
+                value={name}
+                maxLength={20}
+                placeholder="Guest"
+                aria-label="Guest name"
+                onChange={(e) => saveName(e.target.value)}
+              />
+            )}
+            <AccountButton className={cx(styles.account, account?.username && styles.signedIn)} />
           </div>
-        )}
-
-        {mode !== "online" && settings && (
-          <div className={styles.block}>
-            <h4 className={styles.blockTitle}>Settings</h4>
-            {settings}
+          {settings && (
+            <>
+              <h4 className={styles.blockTitle}>Settings</h4>
+              {settings}
+            </>
+          )}
+          <div className={styles.onlineActions}>
+            <Button onClick={() => quietly(onCreateRoom())} disabled={room.busy}>
+              <i className="fas fa-plus"></i> Create room
+            </Button>
+            <div className={styles.joinRow}>
+              <input
+                className={styles.input}
+                value={joinCode}
+                maxLength={6}
+                placeholder="CODE"
+                onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+              />
+              <Button
+                variant="secondary"
+                disabled={room.busy || joinCode.trim().length < ROOM_CODE_LENGTH}
+                onClick={() => quietly(room.joinRoom(joinCode))}
+              >
+                Join
+              </Button>
+            </div>
           </div>
-        )}
+          {room.error && <p className={styles.error}>{room.error}</p>}
+        </div>
+      )}
 
-        {mode !== "online" && (
-          <div className={styles.startRow}>
-            <Button onClick={onStart}>
-              <i className="fas fa-play"></i> Start game
+      {mode === "online" && room.room && (
+        <div className={styles.block}>
+          <h4 className={styles.blockTitle}>
+            Room <span className={styles.code}>{room.code}</span>
+          </h4>
+          <p className={styles.share}>
+            Share:{" "}
+            <button
+              type="button"
+              className={styles.shareLink}
+              onClick={() => {
+                void navigator.clipboard.writeText(shareUrl).then(() => {
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 1500);
+                });
+              }}
+              title="Copy link"
+            >
+              {shareUrl} <i className={`fas ${copied ? "fa-check" : "fa-copy"}`}></i>
+            </button>
+          </p>
+          <ul className={styles.seatList}>
+            {room.room.seats.map((seat, i) => (
+              <li key={i} className={styles.seat}>
+                <span className={styles.seatNum}>P{i + 1}</span>
+                <span
+                  className={cx(
+                    styles.seatName,
+                    seat.kind === "human" && !seat.account && styles.seatGuest,
+                  )}
+                >
+                  {seat.kind === "human" ? (
+                    <PlayerMark name={seat.name} account={Boolean(seat.account)} />
+                  ) : (
+                    <CpuMark />
+                  )}
+                  {seat.name}
+                </span>
+                {seat.kind === "human" && !seat.account && seat.name !== "Guest" && (
+                  <span className={styles.guestTag}>Guest</span>
+                )}
+                {seat.kind === "cpu" && <span className={styles.seatTag}>CPU</span>}
+                {seat.uid === room.myUid && <span className={styles.seatTag}>you</span>}
+              </li>
+            ))}
+            {Array.from(
+              { length: room.room.seatTarget - room.room.seats.length },
+              (_, i) => (
+                <li key={`empty-${i}`} className={cx(styles.seat, styles.seatEmpty)}>
+                  <span className={styles.seatNum}>
+                    P{room.room!.seats.length + i + 1}
+                  </span>{" "}
+                  waiting…
+                </li>
+              ),
+            )}
+          </ul>
+          {room.code && waiting && room.room.seats.length < room.room.seatTarget && (
+            <InviteFriends game={game.id} code={room.code} first={invitee.current} />
+          )}
+          {!room.isHost && (
+            <p className={styles.waiting}>Waiting for the host to start…</p>
+          )}
+          <div className={styles.onlineActions}>
+            {room.isHost && (
+              <Button
+                disabled={room.room.seats.length < room.room.seatTarget || room.busy}
+                onClick={() => quietly(room.startGame())}
+              >
+                <i className="fas fa-play"></i> Start game
+              </Button>
+            )}
+            <Button variant="secondary" onClick={room.leave}>
+              <i className="fas fa-arrow-right-from-bracket"></i>{" "}
+              {room.isHost ? "Close room" : "Leave room"}
             </Button>
           </div>
-        )}
-
-        {mode === "online" && !room.configured && (
-          <div className={styles.block}>
-            <p className={styles.offlineNote}>
-              Online coming soon!
-            </p>
-          </div>
-        )}
-
-        {mode === "online" && room.configured && !room.room && (
-          <div className={styles.block}>
-            <h4 className={styles.blockTitle}>Playing as</h4>
-            <div className={styles.playingAs}>
-              {account !== undefined && !account?.username && (
-                <input
-                  className={cx(styles.input, styles.guestName)}
-                  value={name}
-                  maxLength={20}
-                  placeholder="Guest"
-                  aria-label="Guest name"
-                  onChange={(e) => saveName(e.target.value)}
-                />
-              )}
-              <AccountButton className={cx(styles.account, account?.username && styles.signedIn)} />
-            </div>
-            {settings && (
-              <>
-                <h4 className={styles.blockTitle}>Settings</h4>
-                {settings}
-              </>
-            )}
-            <div className={styles.onlineActions}>
-              <Button onClick={() => quietly(onCreateRoom())} disabled={room.busy}>
-                <i className="fas fa-plus"></i> Create room
-              </Button>
-              <div className={styles.joinRow}>
-                <input
-                  className={styles.input}
-                  value={joinCode}
-                  maxLength={6}
-                  placeholder="CODE"
-                  onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-                />
-                <Button
-                  variant="secondary"
-                  disabled={room.busy || joinCode.trim().length < ROOM_CODE_LENGTH}
-                  onClick={() => quietly(room.joinRoom(joinCode))}
-                >
-                  Join
-                </Button>
-              </div>
-            </div>
-            {room.error && <p className={styles.error}>{room.error}</p>}
-          </div>
-        )}
-
-        {mode === "online" && room.room && (
-          <div className={styles.block}>
-            <h4 className={styles.blockTitle}>
-              Room <span className={styles.code}>{room.code}</span>
-            </h4>
-            <p className={styles.share}>
-              Share:{" "}
-              <button
-                type="button"
-                className={styles.shareLink}
-                onClick={() => {
-                  void navigator.clipboard.writeText(shareUrl).then(() => {
-                    setCopied(true);
-                    setTimeout(() => setCopied(false), 1500);
-                  });
-                }}
-                title="Copy link"
-              >
-                {shareUrl} <i className={`fas ${copied ? "fa-check" : "fa-copy"}`}></i>
-              </button>
-            </p>
-            <ul className={styles.seatList}>
-              {room.room.seats.map((seat, i) => (
-                <li key={i} className={styles.seat}>
-                  <span className={styles.seatNum}>P{i + 1}</span>
-                  <span
-                    className={cx(
-                      styles.seatName,
-                      seat.kind === "human" && !seat.account && styles.seatGuest,
-                    )}
-                  >
-                    {seat.kind === "human" ? (
-                      <PlayerMark name={seat.name} account={Boolean(seat.account)} />
-                    ) : (
-                      <CpuMark />
-                    )}
-                    {seat.name}
-                  </span>
-                  {seat.kind === "human" && !seat.account && seat.name !== "Guest" && (
-                    <span className={styles.guestTag}>Guest</span>
-                  )}
-                  {seat.kind === "cpu" && <span className={styles.seatTag}>CPU</span>}
-                  {seat.uid === room.myUid && <span className={styles.seatTag}>you</span>}
-                </li>
-              ))}
-              {Array.from(
-                { length: room.room.seatTarget - room.room.seats.length },
-                (_, i) => (
-                  <li key={`empty-${i}`} className={cx(styles.seat, styles.seatEmpty)}>
-                    <span className={styles.seatNum}>
-                      P{room.room!.seats.length + i + 1}
-                    </span>{" "}
-                    waiting…
-                  </li>
-                ),
-              )}
-            </ul>
-            {room.code && waiting && room.room.seats.length < room.room.seatTarget && (
-              <InviteFriends game={game.id} code={room.code} first={invitee.current} />
-            )}
-            {!room.isHost && (
-              <p className={styles.waiting}>Waiting for the host to start…</p>
-            )}
-            <div className={styles.onlineActions}>
-              {room.isHost && (
-                <Button
-                  disabled={room.room.seats.length < room.room.seatTarget || room.busy}
-                  onClick={() => quietly(room.startGame())}
-                >
-                  <i className="fas fa-play"></i> Start game
-                </Button>
-              )}
-              <Button variant="secondary" onClick={room.leave}>
-                <i className="fas fa-arrow-right-from-bracket"></i>{" "}
-                {room.isHost ? "Close room" : "Leave room"}
-              </Button>
-            </div>
-            {room.error && <p className={styles.error}>{room.error}</p>}
-          </div>
-        )}
-      </div>
+          {room.error && <p className={styles.error}>{room.error}</p>}
+        </div>
+      )}
     </div>
   );
 }

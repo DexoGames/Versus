@@ -5,8 +5,10 @@
     width: 20px;
     height: 20px;
     background: var(--grade);
-    color: var(--black);
+    clip-path: var(--wonk);
+    color: var(--ink);
     font-family: var(--font-display);
+    letter-spacing: -0.02em;
     font-size: 11px;
     line-height: 1;
 }

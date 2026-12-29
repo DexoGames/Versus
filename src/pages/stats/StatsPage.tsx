@@ -4,8 +4,6 @@ import { AccountButton } from "../../account/AccountButton";
 import type { Record3 } from "../../account/results";
 import { Button } from "../../components/Button/Button";
 import { Navbar } from "../../components/Navbar/Navbar";
-import { Section } from "../../components/Section/Section";
-import { SectionHeader } from "../../components/SectionHeader/SectionHeader";
 import { GAMES_DATA, type GameInfo } from "../../data/games";
 import { FAMILY_NAMES } from "../../games/gridlock/openings";
 import { DIFFICULTIES, type DifficultyInfo } from "../../games/types";
@@ -25,8 +23,13 @@ export function StatsPage() {
     <>
       <Navbar />
       <main className={styles.main}>
-        <Section className={styles.section}>
-          <SectionHeader icon="fa-chart-simple" label="Stats" />
+        <header className={styles.poster}>
+          <div className={styles.wide}>
+            <h1>Stats</h1>
+            {stats && stats.form.length > 0 && <Headline stats={stats} />}
+          </div>
+        </header>
+        <div className={cx(styles.wide, styles.section)}>
           {guest && (
             <div className={styles.guest}>
               <span>Only saved on this device</span>
@@ -42,7 +45,6 @@ export function StatsPage() {
             </div>
           ) : stats ? (
             <>
-              {stats.form.length > 0 && <Headline stats={stats} />}
               <Block title="Against the CPUs">
                 <div className={styles.cpus}>
                   {DIFFICULTIES.map((cpu) => (
@@ -75,7 +77,7 @@ export function StatsPage() {
           ) : (
             <p className={styles.loading}>Loading…</p>
           )}
-        </Section>
+        </div>
       </main>
     </>
   );
@@ -172,7 +174,7 @@ function CpuCard({ cpu, stats }: { cpu: DifficultyInfo; stats: Stats }) {
 function GameCard({ game, stats }: { game: GameInfo; stats: Stats }) {
   const record = stats.games[game.id];
   return (
-    <section className={styles.game} style={vars({ "--game": game.accent })}>
+    <section className={styles.game} style={vars({ "--game": game.accent, "--dark": `var(--dark-${game.id})` })}>
       <h3>
         <i className={`fas ${game.icon}`}></i> {game.title}
       </h3>

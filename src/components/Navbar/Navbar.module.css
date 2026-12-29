@@ -1,12 +1,8 @@
-/* Three equal tracks: the centre links stay centred no matter how wide the
-   brand or CTA get, so nothing shifts when the route (and accent) changes. */
 .navbar {
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
+    inset: 0 0 auto;
     z-index: 1000;
-    height: 56px;
+    height: var(--bar);
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
@@ -14,67 +10,52 @@
     padding: 0 24px;
     background: var(--black);
     color: var(--bone);
-    border-bottom: 2px solid var(--accent);
-    transition: border-color 0.3s ease;
 }
 
 .brand {
     justify-self: start;
-    font-family: var(--font-display);
-    font-size: 1.15rem;
-    letter-spacing: 0.02em;
-    color: var(--bone);
+    display: flex;
+    font-size: 1.75rem;
     text-decoration: none;
-    white-space: nowrap;
-}
-
-.brandDot {
-    color: var(--accent);
-    transition: color 0.3s ease;
 }
 
 .links {
     justify-self: center;
     display: flex;
     list-style: none;
-    gap: 4px;
+    gap: 6px;
 }
 
 .gameLink {
     display: block;
-    padding: 8px 12px;
-    font-family: var(--font-mono);
-    font-weight: 500;
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    padding: 5px 14px 6px;
     color: var(--bone-dim);
+    font-size: 0.95rem;
+    font-weight: 800;
     text-decoration: none;
-    border-bottom: 2px solid transparent;
-    transition: color 0.15s ease, border-color 0.15s ease;
+    clip-path: var(--wonk);
+    transition: color 0.15s ease;
 }
 
-.gameLink:hover {
-    color: var(--link-accent, var(--accent));
-}
+.gameLink:hover { color: var(--link-accent, var(--accent)); }
 
 .gameLink.active {
-    color: var(--link-accent, var(--accent));
-    border-bottom-color: var(--link-accent, var(--accent));
+    background: var(--link-accent, var(--accent));
+    color: var(--ink);
 }
 
 .end {
     justify-self: end;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     min-width: 0;
 }
 
 .stats {
     display: flex;
     align-items: center;
-    min-height: 38px;
+    min-height: 40px;
     padding: 0 10px;
     font-size: 1.05rem;
     color: var(--bone);
@@ -83,100 +64,62 @@
 }
 
 .stats:hover,
-.statsActive {
-    color: var(--accent);
-}
+.statsActive { color: var(--accent); }
 
 .account button {
-    min-height: 38px;
+    min-height: 40px;
     padding: 0 10px;
-    font-weight: 700;
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font-weight: 800;
+    font-size: 0.95rem;
     color: var(--bone);
     transition: color 0.15s ease;
 }
 
-.account button:hover {
-    color: var(--accent);
-}
-
-/* A chosen username keeps its own capitals. */
-.account button[data-in="yes"] {
-    text-transform: none;
-    letter-spacing: 0;
-}
+.account button:hover { color: var(--accent); }
 
 .cta {
     flex-shrink: 0;
-    padding: 9px 16px;
+    margin-left: 6px;
+    padding: 6px 15px 7px;
     background: var(--accent);
     color: var(--accent-ink);
-    font-family: var(--font-mono);
-    font-weight: 700;
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font-size: 0.95rem;
+    font-weight: 800;
     text-decoration: none;
-    border: 2px solid var(--accent);
-    transition: background 0.15s ease, color 0.15s ease, border-color 0.3s ease;
+    clip-path: var(--wonk-2);
+    transition: background 0.15s ease;
 }
 
-.cta:hover {
-    background: transparent;
-    color: var(--accent);
-}
+.cta:hover { background: var(--accent-deep); }
 
-@media (max-width: 760px) {
-    .navbar {
-        padding: 0 12px;
-        gap: 8px;
-    }
+@media (max-width: 860px) {
+    .navbar { padding: 0 12px; gap: 8px; }
 
     .cta,
-    .account button span {
-        display: none;
-    }
+    .account button span { display: none; }
 
     .stats,
-    .account button {
-        padding: 0 6px;
-    }
+    .account button { padding: 0 7px; }
 
-    .gameLink {
-        padding: 6px 6px;
-        font-size: 0.62rem;
-        letter-spacing: 0.04em;
-    }
-
-    .brand {
-        font-size: 1rem;
-    }
+    .gameLink { padding: 4px 8px 5px; font-size: 0.86rem; }
+    .links { gap: 0; }
+    .brand { font-size: 1.45rem; }
 }
 
-@media (max-width: 420px) {
-    /* Too tight for equal tracks: share out what's left instead. */
+/* Too tight for equal tracks: share out what's left instead. */
+@media (max-width: 480px) {
     .navbar {
         grid-template-columns: auto auto auto;
         justify-content: space-between;
-        gap: 4px;
+        gap: 2px;
+        padding: 0 8px 0 12px;
     }
 
-    .links {
-        gap: 0;
-    }
+    .end { gap: 0; }
 
-    .end {
-        gap: 0;
-    }
+    .stats,
+    .account button { padding: 0 6px; }
 
-    .gameLink {
-        padding: 5px 4px;
-        font-size: 0.55rem;
-    }
-
-    .brand {
-        font-size: 0.85rem;
-    }
+    .gameLink { padding: 4px 5px 5px; font-size: 0.76rem; }
+    .brand { font-size: 1.25rem; }
 }

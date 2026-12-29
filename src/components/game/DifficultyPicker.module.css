@@ -5,66 +5,61 @@
 }
 
 .tier {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 14px 14px 16px;
-    background: transparent;
-    border: 2px solid var(--line-on-black);
-    border-bottom-width: 4px;
-    border-bottom-color: color-mix(in srgb, var(--tier) 45%, transparent);
+    display: grid;
+    justify-items: start;
+    gap: 2px;
+    padding: 12px 14px 13px;
+    border: 0;
+    background: var(--black-soft);
     color: var(--bone);
+    clip-path: var(--wonk);
     cursor: pointer;
-    transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+    text-align: left;
+    transition: background 0.15s ease, transform 0.15s ease;
 }
 
-.tier:hover {
-    transform: translateY(-2px);
-    border-color: var(--tier);
-}
-
-.selected {
-    border-color: var(--tier);
-    border-bottom-color: var(--tier);
-    background: color-mix(in srgb, var(--tier) 12%, transparent);
-}
+.tier:nth-child(even) { clip-path: var(--wonk-2); }
+.tier:hover { transform: translateY(-2px); background: var(--black-soft-2); }
 
 .bars {
     display: flex;
     align-items: flex-end;
     gap: 3px;
-    height: 22px;
+    height: 24px;
+    margin-bottom: 9px;
 }
 
-.bar {
-    width: 5px;
-    background: var(--line-on-black);
-    transition: background 0.15s ease;
-}
-
-.barOn {
-    background: var(--tier);
-}
+.bar { width: 6px; background: var(--black-soft-2); }
+.tier:hover .bar { background: color-mix(in srgb, var(--black-soft-2) 80%, var(--bone)); }
+.tier .barOn,
+.tier:hover .barOn { background: var(--tier); }
 
 .label {
     font-family: var(--font-display);
-    font-size: 0.98rem;
-    text-transform: uppercase;
-    line-height: 1;
+    font-size: 1.35rem;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
     color: var(--tier);
 }
 
-.persona {
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--bone-dim);
-}
+.persona { font-size: 0.9rem; font-weight: 700; color: var(--bone-dim); }
+
+.selected,
+.selected:hover { background: var(--tier); color: var(--ink); }
+.selected .label,
+.selected .persona { color: var(--ink); }
+.tier.selected .bar { background: color-mix(in srgb, var(--ink) 24%, transparent); }
+.tier.selected .barOn { background: var(--ink); }
 
 @media (max-width: 560px) {
-    .ramp {
-        grid-template-columns: repeat(2, 1fr);
+    .ramp { grid-template-columns: repeat(2, 1fr); }
+
+    .tier {
+        grid-template-columns: auto 1fr;
+        align-items: center;
+        gap: 0 12px;
+        padding: 9px 12px 10px;
     }
+
+    .bars { grid-row: 1 / 3; margin: 0; }
 }

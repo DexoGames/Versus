@@ -3,33 +3,30 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 10px 14px;
+    padding: 8px 14px 9px;
     background: var(--black-soft);
-    border: 2px solid var(--line-on-black);
-    font-family: var(--font-mono);
+    clip-path: var(--wonk);
+    font-family: var(--font-text);
     color: var(--bone);
     min-width: 140px;
     transition: border-color 0.15s ease, background 0.15s ease;
 }
 
+.chip:nth-child(even) { clip-path: var(--wonk-2); }
+
+/* whose turn it is: the chip fills with their colour */
 .active {
-    border-color: var(--chip-color);
-}
-
-.active::after {
-    content: "";
-    position: absolute;
-    top: -2px;
-    right: -2px;
-    width: 8px;
-    height: 8px;
     background: var(--chip-color);
+    color: var(--ink);
+    --mark-ink: var(--chip-color);
 }
 
-.won {
-    border-color: var(--gold);
-    background: rgba(232, 185, 35, 0.08);
-}
+.active .swatch { background: var(--ink); }
+.active .mark,
+.active .kind { color: var(--ink); }
+
+.won { background: var(--gold); color: var(--ink); }
+.won .kind { color: var(--ink); }
 
 .swatch {
     flex-shrink: 0;
@@ -44,20 +41,17 @@
 }
 
 .name {
-    font-size: 0.78rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font-size: 0.94rem;
+    font-weight: 800;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
 .kind {
-    font-size: 0.6rem;
+    font-size: 0.82rem;
     font-weight: 400;
     color: var(--bone-dim);
-    letter-spacing: 0.1em;
 }
 
 @media (max-width: 520px) {
@@ -68,6 +62,6 @@
     }
 
     .name {
-        font-size: 0.65rem;
+        font-size: 0.82rem;
     }
 }

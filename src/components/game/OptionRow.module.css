@@ -1,48 +1,35 @@
 .row {
     display: flex;
     align-items: center;
-    gap: 18px;
+    gap: 6px 18px;
     flex-wrap: wrap;
 }
 
 .label {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    min-width: 92px;
+    font-weight: 800;
     color: var(--bone);
-    min-width: 110px;
 }
 
-.options {
-    display: flex;
-    gap: 8px;
-}
+.options { display: flex; gap: 6px; }
 
 .option {
-    padding: 8px 16px;
-    background: transparent;
-    border: 2px solid var(--line-on-black);
+    min-width: 52px;
+    min-height: 42px;
+    padding: 5px 16px 6px;
+    border: 0;
+    background: var(--black-soft);
     color: var(--bone-dim);
-    font-family: var(--font-mono);
-    font-weight: 700;
-    font-size: 0.75rem;
-    letter-spacing: 0.06em;
+    clip-path: var(--wonk-small);
+    font-size: 1rem;
+    font-weight: 800;
     cursor: pointer;
-    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    transition: color 0.15s ease, background 0.15s ease;
 }
 
-.option:hover {
-    border-color: var(--bone);
-    color: var(--bone);
-}
+.option:nth-child(even) { clip-path: var(--wonk-small-2); }
+.option:hover { background: var(--black-soft-2); color: var(--bone); }
 
-/* Selected reads as a physical toggle (filled bone), not the page accent —
-   so segmented settings don't just repeat the theme colour everywhere. */
+/* Filled bone rather than the accent, so the page isn't all one colour. */
 .selected,
-.selected:hover {
-    border-color: var(--bone);
-    color: var(--black);
-    background: var(--bone);
-}
+.selected:hover { background: var(--bone); color: var(--ink); }

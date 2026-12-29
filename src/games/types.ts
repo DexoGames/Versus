@@ -55,7 +55,7 @@ export function difficultyInfo(level: Difficulty): DifficultyInfo {
  * (orange/blue/green) so a chain or bid token never blends into the page.
  * Mirrors --player-* in globals.css.
  */
-export const PLAYER_COLORS = ["#ff4f81", "#35d0be", "#b06bff", "#ffc83a"];
+export const PLAYER_COLORS = ["#f9558a", "#41ccbb", "#ae78f5", "#ffc94d"];
 
 export interface SeatConfig {
   kind: PlayerKind;

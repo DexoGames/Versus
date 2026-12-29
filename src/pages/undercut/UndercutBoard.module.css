@@ -24,17 +24,16 @@
 
 .roundTag {
     font-family: var(--font-display);
-    font-size: 1.05rem;
-    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    font-size: 1.9rem;
+    line-height: 1;
     color: var(--bone);
 }
 
 .turnTag {
-    font-family: var(--font-mono);
-    font-weight: 700;
-    font-size: 0.74rem;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
+    font-family: var(--font-text);
+    font-weight: 800;
+    font-size: 0.89rem;
     color: var(--bone-dim);
 }
 
@@ -55,11 +54,9 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    font-family: var(--font-mono);
-    font-weight: 700;
-    font-size: 0.74rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font-family: var(--font-text);
+    font-weight: 800;
+    font-size: 0.89rem;
     min-width: 0;
 }
 
@@ -78,8 +75,9 @@
 .pip {
     width: 16px;
     height: 16px;
-    border: 2px solid var(--bone-dim);
-    background: transparent;
+    border: 0;
+    background: var(--black-soft-2);
+    clip-path: var(--wonk-small);
     transition: background 0.2s ease, border-color 0.2s ease;
 }
 
@@ -96,8 +94,9 @@
 /* the points track is a thin rule, not a boxed bar */
 .track {
     position: relative;
-    height: 4px;
-    background: var(--line-on-black);
+    height: 12px;
+    background: var(--black-soft-2);
+    clip-path: var(--wonk-small);
 }
 
 .trackFill {
@@ -112,12 +111,13 @@
     gap: 6px;
     justify-content: flex-end;
     font-family: var(--font-display);
-    font-size: 1.05rem;
+    letter-spacing: -0.02em;
+    font-size: 1.5rem;
     color: var(--bone);
 }
 
 .lock {
-    font-size: 0.6rem;
+    font-size: 0.82rem;
     color: var(--bone-dim);
 }
 
@@ -156,8 +156,8 @@
     left: 0;
     right: 0;
     bottom: 26px;
-    height: 2px;
-    background: var(--line-on-black);
+    height: 4px;
+    background: var(--black-soft-2);
 }
 
 /* bids are round tokens that live directly on the axis so the same token can
@@ -171,10 +171,11 @@
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    border: 2px solid var(--pc);
-    background: rgba(13, 13, 13, 0.9);
+    border: 3px solid var(--pc);
+    background: var(--black-soft);
     color: var(--pc);
     font-family: var(--font-display);
+    letter-spacing: -0.02em;
     font-size: 1rem;
     animation: tokenDrop 0.28s cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
     transition:
@@ -219,10 +220,10 @@
     position: absolute;
     bottom: 0;
     transform: translateX(-50%);
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
-    font-weight: 700;
-    color: rgba(236, 230, 219, 0.28);
+    font-family: var(--font-text);
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: rgba(244, 232, 214, 0.42);
     height: 24px;
     line-height: 24px;
     transition: color 0.3s ease;
@@ -252,6 +253,7 @@
 .result {
     min-height: 1.4em;
     font-family: var(--font-display);
+    letter-spacing: -0.02em;
     font-size: 1.15rem;
     line-height: 1.4;
     text-align: center;
@@ -271,8 +273,8 @@
 }
 
 .prompt {
-    font-family: var(--font-mono);
-    font-weight: 700;
+    font-family: var(--font-text);
+    font-weight: 800;
     font-size: 0.9rem;
     text-align: center;
     color: var(--bone);
@@ -302,6 +304,7 @@
     border: 2px solid var(--pc);
     color: var(--pc);
     font-family: var(--font-display);
+    letter-spacing: -0.02em;
     font-size: 1.2rem;
 }
 
@@ -335,18 +338,21 @@
     align-items: center;
     justify-content: center;
     aspect-ratio: 1;
-    background: transparent;
-    border: 2px solid var(--line-on-black);
+    background: var(--black-soft-2);
+    border: 0;
+    clip-path: var(--wonk-small);
     color: var(--bone);
     font-family: var(--font-display);
+    letter-spacing: -0.02em;
     font-size: 1.15rem;
     cursor: pointer;
     transition: color 0.12s ease, background 0.12s ease, border-color 0.12s ease;
 }
 
+.lineKey:nth-child(even) { clip-path: var(--wonk-small-2); }
+
 .lineKey:hover:not(:disabled) {
     background: var(--accent);
-    border-color: var(--accent);
     color: var(--accent-ink);
 }
 
@@ -374,31 +380,30 @@
     flex: 1;
     max-width: 110px;
     padding: 14px 10px;
-    background: transparent;
-    border: 2px solid var(--pick);
-    color: var(--bone);
+    background: var(--pick);
+    border: 0;
+    clip-path: var(--wonk);
+    color: var(--ink);
     cursor: pointer;
     transition: background 0.14s ease;
 }
 
-.choice:hover {
-    background: color-mix(in srgb, var(--pick) 16%, transparent);
-}
+.choice:nth-child(even) { clip-path: var(--wonk-2); }
+.choice:hover { background: color-mix(in srgb, var(--pick) 82%, white); }
 
 .choiceIcon {
-    color: var(--pick);
     font-size: 1.05rem;
 }
 
 .choiceNum {
     font-family: var(--font-display);
+    letter-spacing: -0.02em;
     font-size: 2rem;
     line-height: 1;
-    color: var(--pick);
 }
 
 .lower {
-    --pick: #5bb8ff;
+    --pick: #68aede;
 }
 
 .hold {
@@ -406,7 +411,7 @@
 }
 
 .higher {
-    --pick: #ff8a3a;
+    --pick: #f59a4c;
 }
 
 /* ---- round banner ---- */
@@ -430,10 +435,10 @@
 }
 
 .bannerCard {
-    background: var(--black);
-    border: 3px solid var(--pc);
-    box-shadow: 0 0 0 6px rgba(13, 13, 13, 0.85), 0 0 60px rgba(0, 0, 0, 0.8);
-    padding: 26px 44px;
+    background: var(--pc);
+    color: var(--ink);
+    clip-path: polygon(0 5px, 100% 0, calc(100% - 3px) 100%, 3px calc(100% - 3px));
+    padding: 26px 44px 30px;
     text-align: center;
     animation: bannerSlam 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
@@ -445,20 +450,17 @@
 }
 
 .bannerKicker {
-    font-family: var(--font-mono);
-    font-weight: 700;
-    font-size: 0.62rem;
-    text-transform: uppercase;
-    letter-spacing: 0.2em;
-    color: var(--bone-dim);
-    margin-bottom: 6px;
+    font-family: var(--font-text);
+    font-weight: 800;
+    font-size: 0.82rem;
+    margin-bottom: 4px;
 }
 
 .bannerTitle {
     font-family: var(--font-display);
-    font-size: 1.6rem;
-    text-transform: uppercase;
-    color: var(--pc);
+    letter-spacing: -0.02em;
+    font-size: clamp(1.9rem, 6vw, 2.8rem);
+    line-height: 1;
 }
 
 .gate {
@@ -467,21 +469,17 @@
     gap: 10px;
     padding: 16px 26px;
     background: var(--accent);
-    border: 2px solid var(--accent);
+    border: 0;
+    clip-path: var(--wonk);
     color: var(--accent-ink);
-    font-family: var(--font-mono);
-    font-weight: 700;
-    font-size: 0.78rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    font-family: var(--font-text);
+    font-weight: 800;
+    font-size: 0.94rem;
     cursor: pointer;
     transition: background 0.15s ease, color 0.15s ease;
 }
 
-.gate:hover {
-    background: transparent;
-    color: var(--accent);
-}
+.gate:hover { background: var(--accent-deep); }
 
 @media (max-width: 560px) {
     .scoreRow {
@@ -496,7 +494,7 @@
     .token {
         width: 26px;
         height: 26px;
-        font-size: 0.82rem;
+        font-size: 0.98rem;
     }
 
     /* two comfortable rows of five — big, even tap targets */
@@ -508,4 +506,9 @@
     .lineKey {
         font-size: 1.3rem;
     }
+}
+
+/* big screens: fill more of the space */
+@media (min-width: 1500px) and (min-height: 900px) {
+    .board { zoom: 1.3; }
 }

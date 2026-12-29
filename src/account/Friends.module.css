@@ -16,17 +16,16 @@
     align-items: center;
     gap: 12px;
     padding: 12px 6px 12px 16px;
-    background: var(--black-soft);
-    border: 2px solid var(--game);
-    color: var(--bone);
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
+    background: var(--game);
+    clip-path: var(--wonk-big);
+    color: var(--ink);
+    font-family: var(--font-text);
+    font-size: 0.96rem;
     line-height: 1.4;
     animation: arrive 0.25s ease-out;
 }
 
 .card > i {
-    color: var(--game);
     font-size: 1.15rem;
 }
 
@@ -39,28 +38,27 @@
 .card button {
     min-height: 44px;
     font: inherit;
-    font-weight: 700;
+    font-weight: 800;
     cursor: pointer;
     border: 0;
 }
 
 .join {
     padding: 0 18px;
-    background: var(--game);
-    color: var(--black);
+    background: var(--ink);
+    clip-path: var(--wonk);
+    color: var(--game);
 }
 
 .no {
     width: 40px;
     margin-left: -8px;
     background: none;
-    color: var(--bone-dim);
-    font-size: 1.2rem !important;
+    color: var(--ink);
+    font-size: 1.3rem !important;
 }
 
-.no:hover {
-    color: var(--bone);
-}
+.no:hover { opacity: 0.6; }
 
 @keyframes arrive {
     from {
@@ -85,16 +83,17 @@
     min-height: 44px;
     padding: 5px 12px 5px 5px;
     background: var(--black-soft);
-    border: 2px solid var(--line-on-black);
+    border: 0;
+    clip-path: var(--wonk);
     color: var(--bone);
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
+    font-family: var(--font-text);
+    font-size: 0.96rem;
     cursor: pointer;
-    transition: border-color 0.15s ease;
+    transition: background 0.15s ease;
 }
 
 .invite button:hover:not(:disabled) {
-    border-color: var(--accent);
+    background: var(--black-soft-2);
 }
 
 .invite button:disabled {
@@ -112,7 +111,7 @@
 }
 
 .invite small {
-    font-size: 0.72rem;
+    font-size: 0.86rem;
     color: var(--accent);
 }
 
@@ -122,8 +121,8 @@
 
 .invite p {
     width: 100%;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-family: var(--font-text);
+    font-size: 0.9rem;
     color: var(--accent);
 }
 

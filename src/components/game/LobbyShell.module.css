@@ -1,163 +1,91 @@
-.lobby {
-    display: grid;
-    grid-template-columns: minmax(260px, 380px) 1fr;
-    gap: 48px;
-    padding: 40px 0 56px;
-}
-
-.rules {
-    border: 2px solid var(--line-on-black);
-    padding: 24px;
-    align-self: start;
-}
-
-.rulesTitle {
-    font-family: var(--font-mono);
-    font-weight: 700;
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    color: var(--accent);
-    margin-bottom: 12px;
-}
-
-.rulesList {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.rulesList li {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    line-height: 1.55;
-    color: var(--bone-dim);
-    padding-left: 16px;
-    position: relative;
-}
-
-.rulesList li::before {
-    content: ">";
-    position: absolute;
-    left: 0;
-    color: var(--accent);
-    font-weight: 700;
-}
-
 .setup {
     display: flex;
     flex-direction: column;
-    gap: 28px;
+    gap: 26px;
 }
 
 .modes {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
+    gap: 8px;
 }
 
-/* Each mode owns a colour and leads with a filled icon badge, so the three
-   choices read as distinct rather than three identical outlines. */
+/* Each mode owns a colour, and fills with it when it's picked. */
 .mode {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 18px;
+    display: grid;
+    justify-items: start;
+    gap: 2px;
+    padding: 16px 16px 15px;
+    border: 0;
     background: var(--black-soft);
-    border: 2px solid var(--line-on-black);
     color: var(--bone);
+    clip-path: var(--wonk-big);
     cursor: pointer;
     text-align: left;
-    overflow: hidden;
-    transition: border-color 0.15s ease, transform 0.15s ease;
+    transition: background 0.15s ease, transform 0.15s ease;
 }
 
-.mode:hover {
-    transform: translateY(-2px);
-    border-color: color-mix(in srgb, var(--mode-color) 55%, transparent);
-}
+.mode:nth-child(even) { clip-path: var(--wonk-big-2); }
+.mode:hover { transform: translateY(-2px); background: var(--black-soft-2); }
 
 .modeIcon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    background: color-mix(in srgb, var(--mode-color) 16%, transparent);
+    margin-bottom: 12px;
     color: var(--mode-color);
-    font-size: 1.15rem;
-    transition: background 0.15s ease, color 0.15s ease;
-}
-
-.modeSelected {
-    border-color: var(--mode-color);
-}
-
-.modeSelected::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto 0;
-    height: 4px;
-    background: var(--mode-color);
-}
-
-.modeSelected .modeIcon {
-    background: var(--mode-color);
-    color: var(--black);
+    font-size: 1.6rem;
+    line-height: 1;
 }
 
 .modeLabel {
     font-family: var(--font-display);
-    font-size: 1rem;
-    text-transform: uppercase;
+    font-size: 1.55rem;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
 }
 
-.modeHint {
-    font-family: var(--font-mono);
-    font-size: 0.66rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--bone-dim);
-}
+.modeHint { font-size: 0.92rem; font-weight: 700; color: var(--bone-dim); }
+
+.modeSelected,
+.modeSelected:hover { background: var(--mode-color); color: var(--ink); }
+.modeSelected .modeIcon,
+.modeSelected .modeHint { color: var(--ink); }
 
 .block {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
 }
 
-.blockTitle {
-    font-family: var(--font-mono);
-    font-weight: 700;
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    color: var(--accent);
+.blockTitle { font-size: 1.35rem; color: var(--bone); }
+
+.startRow { display: flex; }
+
+.start {
+    min-height: 60px;
+    padding: 10px 34px 14px;
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    letter-spacing: -0.02em;
 }
 
-.startRow {
-    display: flex;
-}
+.start i { font-size: 1.05rem; }
 
 .input {
-    background: var(--black-soft);
-    border: 2px solid var(--line-on-black);
-    color: var(--bone);
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    padding: 10px 14px;
     max-width: 260px;
-    letter-spacing: 0.08em;
+    min-height: 46px;
+    padding: 8px 14px;
+    border: 0;
     outline: none;
-    transition: border-color 0.15s ease;
+    background: var(--black-soft);
+    color: var(--bone);
+    font-family: var(--font-text);
+    font-size: 1rem;
+    font-weight: 700;
+    box-shadow: inset 0 -3px 0 var(--black-soft-2);
+    transition: box-shadow 0.15s ease;
 }
 
-.input:focus {
-    border-color: var(--accent);
-}
+.input:focus { box-shadow: inset 0 -3px 0 var(--accent); }
+.input::placeholder { color: var(--bone-dim); opacity: 1; }
 
 /* A dashed outline means guest and a solid one means account, here and in the
    player marks (PlayerMark). */
@@ -166,208 +94,131 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 14px;
-    min-height: 44px;
+    min-height: 46px;
 }
 
-.guestName {
-    border-style: dashed;
-}
+.guestName { border: 2px dashed var(--black-soft-2); box-shadow: none; }
+.guestName:focus { border-color: var(--accent); box-shadow: none; }
 
 .account button {
-    min-height: 44px;
-    font-weight: 700;
-    font-size: 0.8rem;
+    min-height: 46px;
+    font-weight: 800;
+    font-size: 1rem;
     color: var(--accent);
 }
 
-.account button:hover {
-    color: var(--bone);
-}
+.account button:hover { color: var(--bone); }
 
 .signedIn button {
     max-width: 260px;
     padding: 5px 14px 5px 7px;
     background: var(--black-soft);
-    border: 2px solid var(--line-on-black);
     color: var(--bone);
-    transition: border-color 0.15s ease;
+    transition: background 0.15s ease;
 }
 
-.signedIn button:hover {
-    border-color: var(--accent);
-}
+.signedIn button:hover { background: var(--black-soft-2); }
 
 .onlineActions {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 12px 20px;
     flex-wrap: wrap;
+    margin-top: 6px;
 }
 
-.joinRow {
-    display: flex;
-    gap: 10px;
-}
+.joinRow { display: flex; gap: 8px; }
 
 .joinRow .input {
-    width: 110px;
+    width: 112px;
     text-transform: uppercase;
+    letter-spacing: 0.06em;
 }
 
-.offlineNote {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    color: var(--bone-dim);
-    border: 2px solid var(--line-on-black);
-    padding: 16px 18px;
-    line-height: 1.6;
-    max-width: 520px;
-}
+.offlineNote { font-weight: 700; color: var(--bone-dim); }
 
 .code {
+    margin-left: 4px;
+    letter-spacing: 0.08em;
     color: var(--accent);
-    font-family: var(--font-display);
-    letter-spacing: 0.12em;
-    margin-left: 6px;
 }
 
-.share {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    color: var(--bone-dim);
-}
+.share { font-size: 0.92rem; color: var(--bone-dim); }
 
 .shareLink {
-    background: none;
-    border: none;
-    color: var(--accent);
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    cursor: pointer;
-    word-break: break-all;
-    text-align: left;
     padding: 0;
+    border: none;
+    background: none;
+    color: var(--accent);
+    font-size: 0.92rem;
+    font-weight: 700;
+    text-align: left;
+    word-break: break-all;
+    cursor: pointer;
 }
 
 .seatList {
-    list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    max-width: 320px;
+    gap: 5px;
+    max-width: 400px;
+    list-style: none;
 }
 
 .seat {
+    --mark-size: 26px;
     display: flex;
     align-items: center;
-    gap: 10px;
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    padding: 8px 12px;
-    border: 2px solid var(--line-on-black);
+    gap: 12px;
+    min-height: 46px;
+    padding: 6px 14px;
+    background: var(--black-soft);
+    clip-path: var(--wonk);
+    font-weight: 700;
 }
+
+.seat:nth-child(even) { clip-path: var(--wonk-2); }
 
 .seatEmpty {
+    background: none;
+    border: 2px dashed var(--black-soft-2);
+    clip-path: none !important;
     color: var(--bone-dim);
-    border-style: dashed;
 }
 
-.seatNum {
-    font-weight: 700;
-    color: var(--accent);
-    font-size: 0.68rem;
-}
-
-.seat {
-    --mark-size: 24px;
-}
+.seatNum { font-family: var(--font-display); color: var(--accent); }
 
 .seatName {
     display: flex;
     align-items: center;
     gap: 10px;
+    min-width: 0;
 }
 
-.seatGuest {
-    color: var(--bone-dim);
-}
+.seatGuest,
+.guestTag,
+.seatTag { color: var(--bone-dim); }
 
-.guestTag {
-    font-size: 0.6rem;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--bone-dim);
-}
+.guestTag,
+.seatTag { font-size: 0.85rem; }
+.seatTag { margin-left: auto; }
 
-.seatTag {
-    margin-left: auto;
-    font-size: 0.6rem;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--bone-dim);
-}
+.waiting { color: var(--bone-dim); }
+.error { font-size: 0.95rem; font-weight: 700; color: var(--diff-4); }
 
-.waiting {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    color: var(--bone-dim);
-}
-
-.error {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: var(--accent);
-}
-
-@media (max-width: 900px) {
-    .lobby {
-        grid-template-columns: 1fr;
-        gap: 28px;
-    }
-
-    .rules {
-        order: 2;
-    }
-
-    .setup {
-        order: 1;
-    }
-}
-
-/* compact modes on small screens: three abreast, icon + label only */
 @media (max-width: 640px) {
-    .modes {
-        gap: 8px;
-    }
+    .setup { gap: 20px; }
+    .modes { gap: 6px; }
 
     .mode {
-        align-items: center;
-        gap: 8px;
-        padding: 12px 6px;
+        justify-items: center;
+        gap: 6px;
+        padding: 12px 4px 12px;
+        text-align: center;
     }
 
-    .modeIcon {
-        width: 30px;
-        height: 30px;
-        font-size: 0.9rem;
-    }
-
-    .modeLabel {
-        font-size: 0.78rem;
-    }
-
-    .modeHint {
-        display: none;
-    }
-}
-
-/* Laptop-height windows: less air, so the lobby doesn't scroll. */
-@media (min-width: 901px) and (max-height: 860px) {
-    .lobby {
-        padding: 24px 0 0;
-    }
-
-    .setup {
-        gap: 20px;
-    }
+    .modeIcon { margin: 0; font-size: 1.25rem; }
+    .modeLabel { font-size: 1.2rem; }
+    .modeHint { display: none; }
+    .startRow .start { width: 100%; }
 }

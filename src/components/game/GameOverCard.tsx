@@ -64,9 +64,9 @@ export function GameOverCard({
 
   return (
     <div className={styles.overlay}>
-      <div className={styles.card} style={{ borderColor: color }}>
+      <div className={styles.card} style={{ ["--winner" as string]: color }}>
         <p className={styles.kicker}>Game over</p>
-        <h3 className={styles.title} style={{ color }}>
+        <h3 className={styles.title}>
           {title}
         </h3>
         {detail && <p className={styles.detail}>{detail}</p>}

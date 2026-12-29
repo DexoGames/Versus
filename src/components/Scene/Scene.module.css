@@ -1,0 +1,75 @@
+.scene {
+    --tile: color-mix(in srgb, var(--dark, var(--black-soft)) 84%, var(--bone));
+    --one: var(--player-0);
+    --two: var(--player-1);
+    --tile-ink: var(--bone);
+    --hot: var(--game, var(--accent));
+    --hot-ink: var(--ink);
+    --grid: rgba(242, 235, 223, 0.13);
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+/* on a block of the game's own colour */
+.onColour {
+    --tile: var(--ink);
+    --hot: var(--bone);
+    --grid: rgba(22, 18, 17, 0.3);
+    --one: var(--ink);
+    --two: var(--bone);
+}
+
+.grid {
+    fill: none;
+    stroke: var(--grid);
+    stroke-width: 3;
+}
+
+.landA { fill: var(--one); opacity: 0.32; }
+.landB { fill: var(--two); opacity: 0.32; }
+
+.lineA,
+.lineB {
+    fill: none;
+    stroke-width: 13;
+    stroke-linejoin: miter;
+    stroke-dasharray: 1 1;
+    animation: draw 1.1s cubic-bezier(0.5, 0, 0.2, 1) backwards;
+}
+
+.lineA { stroke: var(--one); }
+.lineB { stroke: var(--two); animation-delay: 0.25s; }
+.headA { fill: var(--one); }
+.headB { fill: var(--two); }
+
+@keyframes draw {
+    from { stroke-dashoffset: 1; }
+}
+
+.tile {
+    animation: land 0.45s cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
+}
+
+.tile path { fill: var(--tile); }
+
+.tile text {
+    fill: var(--tile-ink);
+    font-family: var(--font-display);
+    font-size: 124px;
+    text-anchor: middle;
+    dominant-baseline: central;
+}
+
+.card text { font-size: 178px; }
+.hot path { fill: var(--hot); }
+.hot text { fill: var(--hot-ink); }
+
+@keyframes land {
+    from { transform: translateY(-26px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lineA, .lineB, .tile { animation: none; }
+}

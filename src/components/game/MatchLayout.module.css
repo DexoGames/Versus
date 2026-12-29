@@ -1,8 +1,9 @@
 .match {
     display: flex;
+    flex: 1;
     flex-direction: column;
-    gap: 18px;
-    padding: 36px 0 56px;
+    gap: 12px;
+    padding: 6px 0 0;
 }
 
 .players {
@@ -12,10 +13,9 @@
 }
 
 .status {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
+    font-family: var(--font-text);
+    font-size: 0.94rem;
+    font-weight: 700;
     color: var(--bone-dim);
     min-height: 1.6em; /* one line, so text arriving moves nothing */
 }
@@ -23,9 +23,15 @@
 .arena {
     position: relative;
     display: flex;
+    flex: 1;
+    align-items: center;
     justify-content: center;
-    border: 2px solid var(--line-on-black);
-    background: var(--black-soft);
+    background: var(--accent-dark);
+    --black-soft: var(--accent-dark);
+    --black-soft-2: color-mix(in srgb, var(--accent-dark) 82%, var(--bone));
+    --line-on-black: var(--black-soft-2);
+    --bone-dim: color-mix(in srgb, var(--accent-dark) 34%, var(--bone));
+    clip-path: var(--wonk-big);
     padding: 28px;
 }
 
@@ -39,7 +45,7 @@
     flex: 1;
     min-height: 0;
     gap: 10px;
-    padding: 10px 0 0;
+    padding: 4px 0 0;
 }
 
 .fit .arena {

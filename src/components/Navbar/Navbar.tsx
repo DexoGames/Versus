@@ -3,6 +3,7 @@ import { AccountButton } from "../../account/AccountButton";
 import { FriendsButton } from "../../account/FriendsButton";
 import { GAMES_DATA } from "../../data/games";
 import { cx } from "../../lib/cx";
+import { Logo } from "../Logo/Logo";
 import styles from "./Navbar.module.css";
 
 export function Navbar() {
@@ -11,7 +12,7 @@ export function Navbar() {
   return (
     <nav className={styles.navbar}>
       <Link to="/" className={styles.brand}>
-        Versus<span className={styles.brandDot}>.</span>
+        <Logo />
       </Link>
 
       <ul className={styles.links}>

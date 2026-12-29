@@ -1,0 +1,136 @@
+.main {
+    --slant: clamp(24px, 3.4vw, 60px);
+    display: flex;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 620px;
+    padding-top: var(--bar);
+    overflow: hidden;
+    background: var(--black);
+}
+
+.panel {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    flex: 1 1 0;
+    min-width: 0;
+    margin-right: calc(var(--slant) * -1 + 5px);
+    background: var(--dark);
+    color: var(--ink);
+    text-decoration: none;
+    transition: flex-grow 0.35s cubic-bezier(0.3, 1, 0.4, 1);
+}
+
+.panel:first-child { clip-path: polygon(0 0, calc(100% - var(--slant)) 0, 100% 100%, 0 100%); }
+.panel:nth-child(2) { clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, var(--slant) 100%); }
+.panel:last-child { margin-right: 0; clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%); }
+
+.scene {
+    display: block;
+    min-height: 0;
+    padding: clamp(20px, 5vh, 56px) calc(var(--slant) + 2vw) clamp(26px, 6vh, 64px);
+    transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.4, 1);
+}
+
+.text {
+    display: flex;
+    flex-direction: column;
+    height: clamp(320px, 46vh, 420px);
+    padding: clamp(28px, 4.6vh, 44px) calc(var(--slant) + 12px) 28px;
+    background: var(--game);
+    clip-path: polygon(0 0, 100% 16px, 100% 100%, 0 100%);
+}
+
+.panel:nth-child(2) .text { clip-path: polygon(0 16px, 100% 0, 100% 100%, 0 100%); }
+
+.text h2 {
+    font-size: clamp(2.6rem, 5.4vw, 5.2rem);
+    letter-spacing: -0.04em;
+}
+
+.genre {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 14px;
+    margin-top: 10px;
+    font-weight: 800;
+}
+
+.genre span { opacity: 0.68; }
+
+.blurb {
+    max-width: 36ch;
+    margin-top: 8px;
+    font-size: 0.98rem;
+    font-weight: 600;
+    line-height: 1.42;
+}
+
+.play {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 10px;
+    margin-top: auto;
+    padding: 9px 20px 10px;
+    background: var(--ink);
+    color: var(--game);
+    clip-path: var(--wonk);
+    font-weight: 800;
+}
+
+.play i { transition: transform 0.2s ease; }
+
+@media (hover: hover) and (min-width: 821px) {
+    .panel:hover { flex-grow: 1.22; }
+    .panel:hover .scene { transform: scale(1.05); }
+    .panel:hover .play i { transform: translateX(4px); }
+}
+
+/* phones: one under another, all three on the first screen */
+@media (max-width: 820px) {
+    .main {
+        --slant: 22px;
+        flex-direction: column;
+        min-height: 560px;
+    }
+
+    .panel,
+    .panel:nth-child(n) {
+        display: block;
+        position: relative;
+        margin: 0 0 -17px;
+        background: var(--game);
+        clip-path: polygon(0 0, 100% var(--slant), 100% 100%, 0 calc(100% - var(--slant)));
+    }
+
+    .panel:first-child { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 calc(100% - var(--slant))); }
+    .panel:nth-child(2) { clip-path: polygon(0 0, 100% var(--slant), 100% calc(100% - var(--slant)), 0 100%); }
+    .panel:last-child { margin: 0; clip-path: polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%); }
+
+    .scene {
+        position: absolute;
+        inset: 0 0 0 53%;
+        display: grid;
+        place-items: center;
+        padding: 26px 14px 26px 32px;
+        background: var(--dark);
+        clip-path: polygon(24px 0, 100% 0, 100% 100%, 0 100%);
+    }
+
+    .text,
+    .panel:nth-child(n) .text {
+        position: relative;
+        justify-content: center;
+        width: 56%;
+        height: 100%;
+        padding: 20px 0 18px 18px;
+        background: none;
+        clip-path: none;
+    }
+
+    .text h2 { font-size: clamp(2.1rem, 10.8vw, 4rem); }
+    .genre { margin-top: 6px; font-size: 0.86rem; line-height: 1.35; flex-direction: column; }
+    .blurb { display: none; }
+    .play { margin-top: 12px; padding: 7px 16px 8px; font-size: 0.92rem; }
+}

@@ -82,11 +82,11 @@ export function SpelloutPage() {
   return (
     <GamePageFrame game={GAME} inMatch={Boolean(setup)} onExitMatch={exitMatch}>
       {dictError ? (
-        <p style={{ padding: "40px 0", fontFamily: "var(--font-mono)" }}>
+        <p>
           Couldn't load the dictionary: {dictError}
         </p>
       ) : !dict ? (
-        <p style={{ padding: "40px 0", fontFamily: "var(--font-mono)", color: "var(--bone-dim)" }}>
+        <p>
           Loading dictionary…
         </p>
       ) : !setup ? (
