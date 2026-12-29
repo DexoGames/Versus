@@ -30,7 +30,6 @@
 
 .panel:first-child {
     margin-right: calc(5px - var(--slant) - var(--open));
-    padding-right: var(--open);
     clip-path: polygon(0 0, calc(100% - var(--slant) - var(--r)) 0, calc(100% - var(--r)) 100%, 0 100%);
 }
 
@@ -42,7 +41,6 @@
 
 .panel:last-child {
     margin-left: calc(var(--open) * -1);
-    padding-left: var(--open);
     clip-path: polygon(calc(var(--slant) + var(--l)) 0, 100% 0, 100% 100%, var(--l) 100%);
 }
 
@@ -61,6 +59,11 @@
     background: var(--game);
     clip-path: polygon(0 0, 100% 16px, 100% 100%, 0 100%);
 }
+
+.panel:first-child .scene { padding-right: calc(var(--slant) + var(--open) + 2vw); }
+.panel:first-child .text { padding-right: calc(var(--slant) + var(--open) + 12px); }
+.panel:last-child .scene { padding-left: calc(var(--slant) + var(--open) + 2vw); }
+.panel:last-child .text { padding-left: calc(var(--slant) + var(--open) + 12px); }
 
 .panel:nth-child(2) .scene { padding-inline: calc(var(--slant) + var(--open) + 2vw); }
 
