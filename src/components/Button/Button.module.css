@@ -12,7 +12,7 @@
     text-decoration: none;
     cursor: pointer;
     clip-path: var(--wonk);
-    transition: background 0.15s ease, color 0.15s ease, clip-path 0.2s ease;
+    transition: background 0.15s ease, clip-path 0.2s ease;
 }
 
 .btn:hover { clip-path: var(--wonk-2); }
@@ -22,7 +22,7 @@
 .primary:hover { background: var(--accent-deep); }
 
 /* Quieter, so the accent stays with the one main action on screen. */
-.secondary { background: var(--black-soft-2); color: var(--bone); }
+.secondary { background: var(--black-soft-2); color: var(--bone); transition: clip-path 0.2s ease; }
 .secondary:hover { background: var(--bone); color: var(--ink); }
 
 .disabled {

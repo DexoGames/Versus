@@ -33,6 +33,8 @@ interface LobbyShellProps {
   onDifficultyChange: (d: Difficulty) => void;
   /** Game-specific settings controls (size, score target…). */
   settings?: ReactNode;
+  /** Any further settings that only online games have. */
+  onlineSettings?: ReactNode;
   onStart: () => void;
   room: RoomHandle;
   /** `forFriend`: opened to invite someone, so leave their seat free. */
@@ -48,6 +50,7 @@ export function LobbyShell({
   difficulty,
   onDifficultyChange,
   settings,
+  onlineSettings,
   onStart,
   room,
   onCreateRoom,
@@ -74,6 +77,7 @@ export function LobbyShell({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const inRoom = mode === "online" && Boolean(room.room);
   const waiting = room.room?.status === "waiting";
   useEffect(() => {
     lobby.leave = waiting ? room.leave : null;
@@ -122,84 +126,80 @@ export function LobbyShell({
         ))}
       </div>
 
-      {mode === "cpu" && (
-        <div className={styles.block}>
-          <h4 className={styles.blockTitle}>Opponent</h4>
-          <DifficultyPicker value={difficulty} onChange={onDifficultyChange} />
-        </div>
-      )}
-
-      {mode !== "online" && settings && (
-        <div className={styles.block}>
-          <h4 className={styles.blockTitle}>Settings</h4>
-          {settings}
-        </div>
-      )}
-
-      {mode !== "online" && (
-        <div className={styles.startRow}>
-          <Button onClick={onStart} className={styles.start}>
-            <i className="fas fa-play"></i> Start game
-          </Button>
-        </div>
-      )}
-
-      {mode === "online" && !room.configured && (
-        <div className={styles.block}>
-          <p className={styles.offlineNote}>
-            Online coming soon!
-          </p>
-        </div>
-      )}
-
-      {mode === "online" && room.configured && !room.room && (
-        <div className={styles.block}>
-          <h4 className={styles.blockTitle}>Playing as</h4>
-          <div className={styles.playingAs}>
-            {account !== undefined && !account?.username && (
-              <input
-                className={cx(styles.input, styles.guestName)}
-                value={name}
-                maxLength={20}
-                placeholder="Guest"
-                aria-label="Guest name"
-                onChange={(e) => saveName(e.target.value)}
-              />
-            )}
-            <AccountButton className={cx(styles.account, account?.username && styles.signedIn)} />
-          </div>
+      {!inRoom && (
+        <>
           {settings && (
-            <>
+            <div className={cx(styles.block, mode === "online" && !room.configured && styles.off)}>
               <h4 className={styles.blockTitle}>Settings</h4>
               {settings}
-            </>
+            </div>
           )}
-          <div className={styles.onlineActions}>
-            <Button onClick={() => quietly(onCreateRoom())} disabled={room.busy}>
-              <i className="fas fa-plus"></i> Create room
-            </Button>
-            <div className={styles.joinRow}>
-              <input
-                className={styles.input}
-                value={joinCode}
-                maxLength={6}
-                placeholder="CODE"
-                onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-              />
-              <Button
-                variant="secondary"
-                disabled={room.busy || joinCode.trim().length < ROOM_CODE_LENGTH}
-                onClick={() => quietly(room.joinRoom(joinCode))}
-              >
-                Join
+
+          <div className={styles.slot}>
+            <div className={cx(styles.block, mode !== "cpu" && styles.off)}>
+              <h4 className={styles.blockTitle}>Opponent</h4>
+              <DifficultyPicker value={difficulty} onChange={onDifficultyChange} />
+            </div>
+            {room.configured ? (
+              <div className={cx(styles.block, mode !== "online" && styles.off)}>
+                {onlineSettings && <div className={styles.moreSettings}>{onlineSettings}</div>}
+                <h4 className={styles.blockTitle}>Playing as</h4>
+                <div className={styles.playingAs}>
+                  {account !== undefined && !account?.username && (
+                    <input
+                      className={cx(styles.input, styles.guestName)}
+                      value={name}
+                      maxLength={20}
+                      placeholder="Guest"
+                      aria-label="Guest name"
+                      onChange={(e) => saveName(e.target.value)}
+                    />
+                  )}
+                  <AccountButton className={cx(styles.account, account?.username && styles.signedIn)} />
+                </div>
+              </div>
+            ) : (
+              <p className={cx(styles.offlineNote, mode !== "online" && styles.off)}>
+                Online coming soon!
+              </p>
+            )}
+          </div>
+
+          <div className={styles.slot}>
+            <div className={cx(styles.startRow, mode === "online" && styles.off)}>
+              <Button onClick={onStart} className={styles.start}>
+                <i className="fas fa-play"></i> Start game
               </Button>
             </div>
+            {room.configured && (
+              <div className={cx(styles.onlineActions, mode !== "online" && styles.off)}>
+                <Button onClick={() => quietly(onCreateRoom())} disabled={room.busy}>
+                  <i className="fas fa-plus"></i> Create room
+                </Button>
+                <div className={styles.joinRow}>
+                  <input
+                    className={styles.input}
+                    value={joinCode}
+                    maxLength={6}
+                    placeholder="CODE"
+                    onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+                  />
+                  <Button
+                    variant="secondary"
+                    disabled={room.busy || joinCode.trim().length < ROOM_CODE_LENGTH}
+                    onClick={() => quietly(room.joinRoom(joinCode))}
+                  >
+                    Join
+                  </Button>
+                </div>
+              </div>
+            )}
           </div>
-          {room.error && <p className={styles.error}>{room.error}</p>}
-        </div>
+          {mode === "online" && room.error && <p className={styles.error}>{room.error}</p>}
+        </>
       )}
 
-      {mode === "online" && room.room && (
+      {inRoom && room.room && (
         <div className={styles.block}>
           <h4 className={styles.blockTitle}>
             Room <span className={styles.code}>{room.code}</span>
@@ -256,9 +256,6 @@ export function LobbyShell({
               ),
             )}
           </ul>
-          {room.code && waiting && room.room.seats.length < room.room.seatTarget && (
-            <InviteFriends game={game.id} code={room.code} first={invitee.current} />
-          )}
           {!room.isHost && (
             <p className={styles.waiting}>Waiting for the host to start…</p>
           )}
@@ -276,6 +273,10 @@ export function LobbyShell({
               {room.isHost ? "Close room" : "Leave room"}
             </Button>
           </div>
+          {/* below the buttons, as it goes once the room fills */}
+          {room.code && waiting && room.room.seats.length < room.room.seatTarget && (
+            <InviteFriends game={game.id} code={room.code} first={invitee.current} />
+          )}
           {room.error && <p className={styles.error}>{room.error}</p>}
         </div>
       )}

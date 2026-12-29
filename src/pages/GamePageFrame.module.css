@@ -70,10 +70,11 @@
     grid-area: 1 / 2 / 3 / 3;
     display: flex;
     flex-direction: column;
-    justify-content: center;
     width: 100%;
     max-width: 800px;
-    padding: 36px clamp(20px, 4vw, 64px) 36px clamp(16px, 2.6vw, 48px);
+    /* centred for a usual lobby (530px tall), but never by measuring what's in it, or
+       changing mode would move the buttons */
+    padding: max(36px, (100vh - var(--bar) - 530px) / 2) clamp(20px, 4vw, 64px) 36px clamp(16px, 2.6vw, 48px);
 }
 
 /* phones: a short poster, the set-up, then the rules */
@@ -95,7 +96,7 @@
     .title p { margin-top: 9px; font-size: 0.92rem; line-height: 1.35; }
     .title span { display: block; margin: 0; }
     .scene { height: 78px; margin: 0; }
-    .setup { justify-content: flex-start; max-width: none; padding: 16px 18px 30px; }
+    .setup { max-width: none; padding: 16px 18px 30px; }
 
     .rules {
         order: 1;

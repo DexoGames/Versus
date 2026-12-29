@@ -1,8 +1,7 @@
 .line {
-    display: inline-flex;
+    display: flex; /* one line, as a second would shrink the board */
     align-items: baseline;
-    flex-wrap: wrap;
-    gap: 4px 18px;
+    gap: 18px;
     animation: lineIn 0.35s ease both;
 }
 
@@ -12,18 +11,23 @@
 }
 
 .pair {
-    display: inline-flex;
+    display: flex;
+    min-width: 0;
     align-items: baseline;
     gap: 7px;
 }
 
 .who {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-family: var(--font-text);
     font-weight: 800;
     font-size: 0.82rem;
 }
 
 .playName {
+    flex-shrink: 0;
     font-family: var(--font-text);
     font-size: 0.82rem;
     color: var(--bone-dim);

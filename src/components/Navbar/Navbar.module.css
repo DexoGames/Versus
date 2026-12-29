@@ -42,6 +42,7 @@
 .gameLink.active {
     background: var(--link-accent, var(--accent));
     color: var(--ink);
+    transition: none;
 }
 
 .end {

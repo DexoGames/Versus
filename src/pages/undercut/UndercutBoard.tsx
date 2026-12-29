@@ -196,10 +196,10 @@ export function UndercutBoard({
                 />
               </span>
               <span className={styles.scoreNum}>
-                {disp.scores[i]}
                 {lockedSeats[i] && !state.over && !busy && (
                   <i className={cx("fas fa-lock", styles.lock)}></i>
                 )}
+                {disp.scores[i]}
               </span>
             </div>
           ))}
@@ -207,8 +207,7 @@ export function UndercutBoard({
       </div>
 
       {/* one number line: the last turn's result, or this turn's locked number
-          among the others' last ones */}
-      {(shownHand || waiting) && (
+          among the others' last ones. It stays, empty, for a new round. */}
         <div className={cx(styles.reveal, picking && styles.revealDim)}>
           <div className={styles.axis}>
             {won && (
@@ -269,14 +268,17 @@ export function UndercutBoard({
             {tied && "Tie"}
           </p>
         </div>
-      )}
 
       {/* Held back while the last hand is still animating so a fast click can't
-          launch the next hand mid-reveal. */}
-      {!state.over && (
-        <div className={styles.padArea}>
-          {picking && !gate && <p className={styles.prompt}>Pick your number</p>}
-          {busy ? null : gate ? (
+          launch the next hand mid-reveal. The space stays either way. */}
+      <div className={styles.padArea}>
+        <p className={styles.prompt} role="status">
+          {picking && !gate && "Pick your number"}
+          {waiting &&
+            (waitingFor.length > 0 ? `Waiting for ${waitingFor.join(" & ")}` : "Everyone's locked in")}
+        </p>
+        <div className={styles.pad}>
+          {busy || state.over ? null : gate ? (
             <button type="button" className={styles.gate} onClick={onGateOpen}>
               <i className="fas fa-eye-slash"></i> {gate}
             </button>
@@ -287,30 +289,23 @@ export function UndercutBoard({
               <LinePad range={padRange} onBid={onBid} />
             )
           ) : (
-            <div className={styles.waiting} role="status">
-              <div className={styles.waitSeats}>
-                {seats.map((seat, i) =>
-                  i === myBid?.seat ? null : (
-                    <span
-                      key={i}
-                      className={cx(styles.waitToken, !lockedSeats[i] && styles.waitTokenOpen)}
-                      style={{ ["--pc" as string]: PLAYER_COLORS[i] }}
-                      title={seat.name}
-                    >
-                      {lockedSeats[i] ? <i className="fas fa-lock"></i> : "?"}
-                    </span>
-                  ),
-                )}
-              </div>
-              <p className={styles.prompt}>
-                {waitingFor.length > 0
-                  ? `Waiting for ${waitingFor.join(" & ")}`
-                  : "Everyone's locked in"}
-              </p>
+            <div className={styles.waitSeats}>
+              {seats.map((seat, i) =>
+                i === myBid?.seat ? null : (
+                  <span
+                    key={i}
+                    className={cx(styles.waitToken, !lockedSeats[i] && styles.waitTokenOpen)}
+                    style={{ ["--pc" as string]: PLAYER_COLORS[i] }}
+                    title={seat.name}
+                  >
+                    {lockedSeats[i] ? <i className="fas fa-lock"></i> : "?"}
+                  </span>
+                ),
+              )}
             </div>
           )}
         </div>
-      )}
+      </div>
 
       {banner && (
         <div className={styles.banner} key={banner.round}>

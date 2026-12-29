@@ -3,6 +3,7 @@ import { Button } from "../../components/Button/Button";
 import { replay, type Grade, type Note, type Review } from "../../games/gridlock/review";
 import type { GridlockState } from "../../games/gridlock/types";
 import { PLAYER_COLORS, type SeatConfig } from "../../games/types";
+import { cx } from "../../lib/cx";
 import { GRADES, GradeBadge, gradeInfo } from "./GradeBadge";
 import { GridlockBoard } from "./GridlockBoard";
 import { useReview } from "./useReview";
@@ -32,6 +33,8 @@ function noteText(note: Note, opponent: string): string {
     case "worse": return `About ${cells(note.points)} worse.`;
   }
 }
+
+const BLANK: Review = { moves: [], chances: [0.5, 0.5], accuracy: [null, null] };
 
 /** Steps back through a finished game with every move graded. */
 export function GameReview({ final, seats, onRematch }: GameReviewProps) {
@@ -77,24 +80,27 @@ export function GameReview({ final, seats, onRematch }: GameReviewProps) {
       </div>
 
       <div className={styles.panel}>
-        {review ? (
-          <Summary review={review} seats={seats} onJump={jumpTo} />
-        ) : (
-          <div className={styles.loading} role="status">
-            {failed ? (
-              "Couldn't review this game"
-            ) : (
-              <>
-                Reviewing…
-                <span className={styles.bar}>
-                  <span style={{ width: `${progress * 100}%` }} />
-                </span>
-              </>
-            )}
+        {/* a blank review holds the space, so the real one arriving moves nothing */}
+        <div className={styles.read}>
+          <div className={cx(styles.findings, !review && styles.blank)}>
+            <Summary review={review ?? BLANK} seats={seats} onJump={jumpTo} />
+            <ChanceGraph review={review ?? BLANK} seats={seats} step={review ? step : 0} onSeek={go} />
           </div>
-        )}
-
-        {review && <ChanceGraph review={review} seats={seats} step={step} onSeek={go} />}
+          {!review && (
+            <div className={styles.loading} role="status">
+              {failed ? (
+                "Couldn't review this game"
+              ) : (
+                <>
+                  Reviewing…
+                  <span className={styles.bar}>
+                    <span style={{ width: `${progress * 100}%` }} />
+                  </span>
+                </>
+              )}
+            </div>
+          )}
+        </div>
 
         <div className={styles.controls}>
           <div className={styles.move} aria-live="polite">

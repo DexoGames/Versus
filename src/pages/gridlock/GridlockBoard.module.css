@@ -188,7 +188,11 @@
     text-overflow: ellipsis;
 }
 
+/* room for the likes of 13.5, so scoring never resizes the badge */
 .badgeScore {
+    min-width: 2.3em;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
     font-family: var(--font-display);
     letter-spacing: -0.02em;
     font-size: 1.5rem;

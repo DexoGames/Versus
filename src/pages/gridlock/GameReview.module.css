@@ -25,7 +25,19 @@
     overflow-y: auto;
 }
 
+.read { position: relative; }
+
+.findings {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.blank { visibility: hidden; }
+
 .loading {
+    position: absolute;
+    inset: 0 0 auto;
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -118,10 +130,14 @@
     color: var(--bone-dim);
 }
 
+/* wide enough for 100%, so the words between stay put */
 .chance span {
+    width: 3em;
     font-weight: 800;
     color: var(--bone);
 }
+
+.chance span:last-child { text-align: right; }
 
 .plot {
     position: relative;
@@ -210,7 +226,6 @@
     color: var(--bone);
     font-size: 1.02rem;
     cursor: pointer;
-    transition: background 0.15s ease, color 0.15s ease;
 }
 
 .nav button:hover:not(:disabled) {

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, type CSSProperties } from "react";
 import { PLAYER_COLORS } from "../../games/types";
 import type { SpelloutState } from "../../games/spellout/types";
 import { cx } from "../../lib/cx";
@@ -36,7 +36,10 @@ export function SpelloutBoard({ state, remaining, canPlay, onPlay }: SpelloutBoa
 
   return (
     <div className={styles.board}>
-      <div className={cx(styles.fragment, busted && styles.fragmentBust)}>
+      <div
+        className={cx(styles.fragment, busted && styles.fragmentBust)}
+        style={{ "--tiles": tiles.length + 1 } as CSSProperties}
+      >
         {tiles.map((letter, i) => (
           <span
             key={i}

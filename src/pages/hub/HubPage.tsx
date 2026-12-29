@@ -5,7 +5,7 @@ import { Scene } from "../../components/Scene/Scene";
 import { GAMES_DATA } from "../../data/games";
 import styles from "./HubPage.module.css";
 
-/** Three doors side by side; the one under the pointer opens wider. */
+/** Three doors side by side; the one under the pointer opens wider, without moving what's on any of them. */
 export function HubPage() {
   return (
     <>

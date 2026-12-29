@@ -9,7 +9,6 @@
     font-family: var(--font-text);
     color: var(--bone);
     min-width: 140px;
-    transition: border-color 0.15s ease, background 0.15s ease;
 }
 
 .chip:nth-child(even) { clip-path: var(--wonk-2); }

@@ -1,7 +1,8 @@
 .setup {
+    --gap: 26px;
     display: flex;
     flex-direction: column;
-    gap: 26px;
+    gap: var(--gap);
 }
 
 .modes {
@@ -22,7 +23,7 @@
     clip-path: var(--wonk-big);
     cursor: pointer;
     text-align: left;
-    transition: background 0.15s ease, transform 0.15s ease;
+    transition: transform 0.15s ease;
 }
 
 .mode:nth-child(even) { clip-path: var(--wonk-big-2); }
@@ -59,6 +60,19 @@
 
 .startRow { display: flex; }
 
+/* What each mode puts here shares one space, as tall as the tallest, so
+   changing mode moves nothing around it. */
+.slot {
+    display: grid;
+    align-items: start;
+}
+
+.slot > * { grid-area: 1 / 1; min-width: 0; }
+.off { visibility: hidden; }
+
+/* carries on from the settings above */
+.moreSettings { margin: calc(10px - var(--gap)) 0 calc(var(--gap) - 10px); }
+
 .start {
     min-height: 60px;
     padding: 10px 34px 14px;
@@ -92,10 +106,11 @@
 .playingAs {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
     gap: 14px;
     min-height: 46px;
 }
+
+.playingAs .input { flex: 0 1 260px; min-width: 0; }
 
 .guestName { border: 2px dashed var(--black-soft-2); box-shadow: none; }
 .guestName:focus { border-color: var(--accent); box-shadow: none; }
@@ -124,7 +139,6 @@
     align-items: center;
     gap: 12px 20px;
     flex-wrap: wrap;
-    margin-top: 6px;
 }
 
 .joinRow { display: flex; gap: 8px; }
@@ -207,7 +221,7 @@
 .error { font-size: 0.95rem; font-weight: 700; color: var(--diff-4); }
 
 @media (max-width: 640px) {
-    .setup { gap: 20px; }
+    .setup { --gap: 20px; }
     .modes { gap: 6px; }
 
     .mode {

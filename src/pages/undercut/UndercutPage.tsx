@@ -88,18 +88,15 @@ export function UndercutPage() {
   );
 
   const onlineSettings = (
-    <>
-      {settings}
-      <OptionRow
-        label="CPU seats"
-        options={Array.from({ length: playerCount }, (_, i) => ({
-          value: i,
-          label: i === 0 ? "None" : String(i),
-        }))}
-        value={Math.min(cpuSeats, playerCount - 1)}
-        onChange={setCpuSeats}
-      />
-    </>
+    <OptionRow
+      label="CPU seats"
+      options={Array.from({ length: playerCount }, (_, i) => ({
+        value: i,
+        label: i === 0 ? "None" : String(i),
+      }))}
+      value={Math.min(cpuSeats, playerCount - 1)}
+      onChange={setCpuSeats}
+    />
   );
 
   return (
@@ -111,7 +108,8 @@ export function UndercutPage() {
           onModeChange={setMode}
           difficulty={difficulty}
           onDifficultyChange={setDifficulty}
-          settings={mode === "online" ? onlineSettings : settings}
+          settings={settings}
+          onlineSettings={onlineSettings}
           onStart={startLocal}
           room={room}
           pendingJoinCode={roomParam ?? undefined}
@@ -369,7 +367,7 @@ function UndercutOnlineMatch({
 
   return (
     <MatchLayout
-      status={verifyError ?? connectionStatus(room) ?? undefined}
+      status={verifyError ?? connectionStatus(room) ?? ""}
       overlay={
         winResult.over ? (
           <GameOverCard

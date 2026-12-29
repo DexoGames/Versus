@@ -5,7 +5,8 @@ import styles from "./MatchLayout.module.css";
 interface MatchLayoutProps {
   /** Player chips row. Omit when the board already shows standings. */
   players?: ReactNode;
-  /** Status/turn banner text. Omit when the board is self-explanatory. */
+  /** Status/turn banner text. Omit when the board is self-explanatory; pass "" to
+      keep its line free for text that may come later. */
   status?: ReactNode;
   children: ReactNode;
   /** Overlay (game-over card) rendered above the board. */
@@ -20,7 +21,7 @@ export function MatchLayout({ players, status, children, overlay, fit, scrolls }
   return (
     <div className={cx(styles.match, fit && styles.fit, scrolls && styles.scrolls)}>
       {players && <div className={styles.players}>{players}</div>}
-      {status && <p className={styles.status}>{status}</p>}
+      {status !== undefined && <p className={styles.status}>{status}</p>}
       <div className={styles.arena}>
         {children}
         {overlay}

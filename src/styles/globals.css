@@ -175,6 +175,9 @@ h1, h2, h3, h4 {
     line-height: 1;
 }
 
+/* Where text and what's behind it change colour together, don't fade either:
+   halfway through they'd be the same colour and the text would vanish. */
+
 :focus-visible {
     outline: 3px solid var(--bone);
     outline-offset: 2px;

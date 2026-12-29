@@ -24,7 +24,6 @@
     font-size: 1rem;
     font-weight: 800;
     cursor: pointer;
-    transition: color 0.15s ease, background 0.15s ease;
 }
 
 .option:nth-child(even) { clip-path: var(--wonk-small-2); }

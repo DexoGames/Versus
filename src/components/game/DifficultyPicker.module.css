@@ -15,7 +15,7 @@
     clip-path: var(--wonk);
     cursor: pointer;
     text-align: left;
-    transition: background 0.15s ease, transform 0.15s ease;
+    transition: transform 0.15s ease;
 }
 
 .tier:nth-child(even) { clip-path: var(--wonk-2); }
