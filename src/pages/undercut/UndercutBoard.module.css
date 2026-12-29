@@ -361,7 +361,7 @@
     cursor: default;
 }
 
-/* ±1 rounds: the three real choices. */
+/* ±1 rounds: the three real choices. The lower one points down, the higher up. */
 .choicePad {
     display: flex;
     gap: 10px;
@@ -387,6 +387,9 @@
 
 .choice:hover { background: color-mix(in srgb, var(--pick) 82%, white); }
 
+/* a cut-off outline is hard to see */
+.choice:focus-visible { clip-path: none; }
+
 .choiceNum {
     font-family: var(--font-display);
     font-size: 4.6rem;
@@ -394,38 +397,23 @@
     line-height: 0.8;
 }
 
-.choiceIcon { display: none; }
-
-/* 1: the button itself points the way */
-:root:not([data-pick]) .lower, :global([data-pick="1"]) .lower { clip-path: polygon(0 0, 100% 0, 100% 76%, 50% 100%, 0 76%); padding-bottom: 14px; }
-:root:not([data-pick]) .higher, :global([data-pick="1"]) .higher { clip-path: polygon(0 24%, 50% 0, 100% 24%, 100% 100%, 0 100%); padding-top: 20px; }
-:root:not([data-pick]) .hold, :global([data-pick="1"]) .hold { height: 94px; align-self: center; clip-path: var(--wonk); }
-
-/* 2: plain big numbers, stepping up from left to right */
-:global([data-pick="2"]) .choice { height: 104px; clip-path: var(--wonk); }
-:global([data-pick="2"]) .choicePad { padding: 16px 0; }
-:global([data-pick="2"]) .lower { transform: translateY(16px); }
-:global([data-pick="2"]) .higher { transform: translateY(-16px); }
-
-/* 3: a dark strip along the edge you'd move towards */
-:global([data-pick="3"]) .choice { height: 118px; clip-path: var(--wonk); }
-:global([data-pick="3"]) .choiceIcon { display: grid; place-items: center; position: absolute; left: 0; right: 0; height: 28px; background: var(--ink); color: var(--pick); font-size: 1.15rem; }
-:global([data-pick="3"]) .lower .choiceIcon { bottom: 0; }
-:global([data-pick="3"]) .higher .choiceIcon { top: 0; }
-:global([data-pick="3"]) .lower { padding-bottom: 28px; }
-:global([data-pick="3"]) .higher { padding-top: 28px; }
-:global([data-pick="3"]) .hold .choiceIcon { display: none; }
-
 .lower {
     --pick: #68aede;
+    padding-bottom: 14px;
+    clip-path: polygon(0 0, 100% 0, 100% 76%, 50% 100%, 0 76%);
 }
 
 .hold {
     --pick: var(--bone);
+    align-self: center;
+    height: 94px;
+    clip-path: var(--wonk);
 }
 
 .higher {
     --pick: #f59a4c;
+    padding-top: 20px;
+    clip-path: polygon(0 24%, 50% 0, 100% 24%, 100% 100%, 0 100%);
 }
 
 /* ---- round banner ---- */

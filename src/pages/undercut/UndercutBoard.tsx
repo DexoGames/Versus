@@ -360,7 +360,7 @@ function LinePad({
 
 /**
  * After round one you may only move ±1, so the choice is really lower / hold /
- * higher. The arrow and the number say it all — no captions.
+ * higher. The button's shape and the number say it all — no captions.
  */
 function ChoicePad({
   anchor,
@@ -371,10 +371,10 @@ function ChoicePad({
   range: [number, number];
   onBid: (n: number) => void;
 }) {
-  const all: Array<{ n: number; kind: "lower" | "hold" | "higher"; icon: string }> = [
-    { n: anchor - 1, kind: "lower", icon: "fa-caret-down" },
-    { n: anchor, kind: "hold", icon: "fa-minus" },
-    { n: anchor + 1, kind: "higher", icon: "fa-caret-up" },
+  const all: Array<{ n: number; kind: "lower" | "hold" | "higher" }> = [
+    { n: anchor - 1, kind: "lower" },
+    { n: anchor, kind: "hold" },
+    { n: anchor + 1, kind: "higher" },
   ];
   const choices = all.filter((c) => c.n >= range[0] && c.n <= range[1]);
 
@@ -385,9 +385,9 @@ function ChoicePad({
           key={c.kind}
           type="button"
           className={cx(styles.choice, styles[c.kind])}
+          aria-label={`${c.n}, ${c.kind}`}
           onClick={() => onBid(c.n)}
         >
-          <i className={`fas ${c.icon} ${styles.choiceIcon}`}></i>
           <span className={styles.choiceNum}>{c.n}</span>
         </button>
       ))}
