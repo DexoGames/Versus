@@ -106,15 +106,27 @@
     --dx-ink: var(--bone);
     --dx-soft: var(--bone-dim);
     --dx-line: var(--black-soft-2);
+    --dx-top: var(--orange);
+    --dx-on-top: var(--ink);
+    --dx-top-clip: polygon(0 0, 100% 0, 100% calc(100% - 4px), 0 100%);
+    --dx-button: var(--bone);
+    --dx-on-button: var(--ink);
+    --dx-button-hover: #fff;
+    --dx-edge: transparent;
+    --dx-row: var(--black-soft-2);
+    --dx-row-hover: #4a3f3b;
+    --dx-field: var(--black);
+    --dx-field-line: transparent;
+    --dx-behind: rgba(12, 9, 8, 0.82);
     --dx-accent: var(--orange);
+    --dx-good: #6cc276;
     --dx-bad: #ff7a6b;
     --dx-radius: 0px;
     --dx-pic: 0px;
-    --dx-border: 0;
-    --dx-clip: var(--wonk-big);
+    --dx-slant: 5px;
     --dx-button-clip: var(--wonk);
     --dx-font: var(--font-text);
-    --dx-head: 400 1.7rem/1.1 var(--font-display);
+    --dx-head: 400 1.6rem/1.05 var(--font-display);
 }
 
 * {
