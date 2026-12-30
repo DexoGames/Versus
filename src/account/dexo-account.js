@@ -105,7 +105,8 @@ https://supabase.com/dashboard/project/_/settings/api`);r?.auth?.storage&&di("@s
 @keyframes dx-turn{to{transform:rotate(1turn)}}
 .dx a{display:inline-block;margin-top:6px;color:var(--dx-soft,#555);font-size:14px}
 
-.dx .dx-pic,.dx .dx-pic:hover:not(:disabled){position:relative;width:64px;height:64px;background:none;border-radius:var(--dx-pic,50%)}
+.dx .dx-pic{position:relative;width:64px;height:64px;border-radius:var(--dx-pic,50%)}
+.dx .dx-pic:hover:not(:disabled){background:none}
 .dx .dx-pic img{display:block;width:100%;height:100%;border-radius:inherit}
 .dx .dx-pic i{position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;width:28px;height:28px;border-radius:var(--dx-pic,50%);background:var(--dx-ink,#111);color:var(--dx-bg,#fff)}
 .dx .dx-pic:hover i{background:var(--dx-accent,#06c);color:#fff}
