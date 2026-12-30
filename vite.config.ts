@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react";
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { url as accountsUrl } from "./src/account/dexo-account-config.js";
-import { PAGES } from "./src/data/pages";
+import { PAGES, SITE } from "./src/data/pages";
 
 // Same strict CSP as the portfolio site, extended with the room server that
 // online play talks to and the Supabase project behind dexo.games accounts.
@@ -44,12 +44,32 @@ function pageFiles(): Plugin {
       const index = resolve(dist, "index.html");
       if (!existsSync(index)) return;
       const html = readFileSync(index, "utf8");
-      for (const { path, title, description } of PAGES) {
-        const page = html
-          .replace(/<title>.*?<\/title>/, () => `<title>${title}</title>`)
-          .replace(/(<meta name="description" content=")[^"]*/, (_, tag) => tag + description);
+      const swap = (page: string, tag: RegExp, value: string) => {
+        if (!tag.test(page)) throw new Error(`Could not find ${tag} in the built HTML.`);
+        return page.replace(tag, (_, before) => before + value);
+      };
+      for (const { path, name, title, description, listed } of PAGES) {
+        const url = SITE + path;
+        let page = swap(html, /(<title>)[^<]*/, title);
+        page = swap(page, /(<meta name="description" content=")[^"]*/, description);
+        page = swap(page, /(<link rel="canonical" href=")[^"]*/, url);
+        page = swap(page, /(<meta property="og:url" content=")[^"]*/, url);
+        page = swap(page, /(<meta property="og:title" content=")[^"]*/, title);
+        page = swap(page, /(<meta property="og:description" content=")[^"]*/, description);
+        page = page.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/, (_, open, json, close) => {
+          if (!listed) return "";
+          const game = JSON.parse(json)["@graph"][1];
+          return open + JSON.stringify({ "@context": "https://schema.org", ...game, name, url, description }) + close;
+        });
+        page = swap(page, /(<noscript>\s*<h1>)[^<]*/, name);
+        page = swap(page, /(<noscript>\s*<h1>[^<]*<\/h1>\s*<p>)[^<]*/, description);
         writeFileSync(resolve(dist, `${path.slice(1)}.html`), page);
       }
+      const urls = [`${SITE}/`, ...PAGES.filter((p) => p.listed).map((p) => SITE + p.path)];
+      writeFileSync(
+        resolve(dist, "sitemap.xml"),
+        `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${u}</loc></url>`).join("\n")}\n</urlset>\n`,
+      );
       copyFileSync(index, resolve(dist, "404.html"));
     },
   };

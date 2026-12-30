@@ -44,7 +44,7 @@ export function Navbar() {
         <FriendsButton className={styles.account} />
         <AccountButton className={styles.account} />
         <a
-          href="https://www.dexo.games"
+          href="https://dexo.games"
           className={styles.cta}
           target="_blank"
           rel="noopener noreferrer"
