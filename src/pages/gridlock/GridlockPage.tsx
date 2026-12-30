@@ -5,6 +5,7 @@ import { chooseGridlockMove } from "../../games/gridlock/ai";
 import { createInitialGridlock, gridlockEngine } from "../../games/gridlock/engine";
 import type { GridlockState, Point } from "../../games/gridlock/types";
 import { localSeats, type Difficulty, type SeatConfig } from "../../games/types";
+import { useCountStart } from "../../account/counting";
 import { gridlockDetails } from "../../account/details";
 import { useMatch } from "../../hooks/useMatch";
 import { matchSeats } from "../../online/roomTypes";
@@ -154,6 +155,7 @@ function GridlockMatch({
   onRematch: () => void;
   onExit: () => void;
 }) {
+  useCountStart("gridlock", setup);
   const match = useMatch<GridlockState, Point>({
     engine: gridlockEngine,
     initialState: setup.initialState,

@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
+import { modeOf } from "../../account/counting";
 import type { Details } from "../../account/details";
-import { recordResult } from "../../account/results";
+import { count } from "../../account/dexo-count.js";
+import { recordResult, toResult } from "../../account/results";
 import type { GameId } from "../../online/roomTypes";
 import { Button } from "../Button/Button";
 import { PLAYER_COLORS, type SeatConfig } from "../../games/types";
@@ -43,6 +45,7 @@ export function GameOverCard({
     if (recorded.current) return;
     recorded.current = true;
     recordResult({ game, winners, seats, online, details });
+    count("finish", game, modeOf(seats, Boolean(online)), toResult({ game, winners, seats, online })?.result ?? "");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

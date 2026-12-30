@@ -6,6 +6,7 @@ import { Dictionary, loadDictionary } from "../../games/spellout/dictionary";
 import { createInitialSpellout, createSpelloutEngine } from "../../games/spellout/engine";
 import type { SpelloutMove, SpelloutState } from "../../games/spellout/types";
 import { localSeats, type Difficulty, type SeatConfig } from "../../games/types";
+import { useCountStart } from "../../account/counting";
 import { spelloutDetails } from "../../account/details";
 import { useMatch } from "../../hooks/useMatch";
 import { matchSeats } from "../../online/roomTypes";
@@ -139,6 +140,7 @@ function SpelloutMatch({
 }) {
   const engine = useMemo(() => createSpelloutEngine(dict), [dict]);
 
+  useCountStart("spellout", setup);
   const match = useMatch<SpelloutState, SpelloutMove>({
     engine,
     initialState: createInitialSpellout(setup.seats.length),

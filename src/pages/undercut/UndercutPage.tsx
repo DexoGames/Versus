@@ -5,6 +5,7 @@ import { chooseUndercutBid } from "../../games/undercut/ai";
 import { bidRange, createInitial, undercutEngine } from "../../games/undercut/engine";
 import type { UndercutState } from "../../games/undercut/types";
 import { localSeats, type Difficulty, type Json, type SeatConfig } from "../../games/types";
+import { useCountStart } from "../../account/counting";
 import { undercutDetails } from "../../account/details";
 import { useMatch } from "../../hooks/useMatch";
 import { hashBid, matchSeats, randomSalt } from "../../online/roomTypes";
@@ -158,6 +159,7 @@ function UndercutLocalMatch({
   onRematch: () => void;
   onExit: () => void;
 }) {
+  useCountStart("undercut", setup);
   const match = useMatch<UndercutState, number>({
     engine: undercutEngine,
     initialState: createInitial({
@@ -264,6 +266,7 @@ function UndercutOnlineMatch({
   room: RoomHandle;
   onExit: () => void;
 }) {
+  useCountStart("undercut", setup);
   const [state, setState] = useState<UndercutState>(() =>
     undercutEngine.deserialize(room.room!.state!),
   );
