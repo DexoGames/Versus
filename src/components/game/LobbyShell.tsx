@@ -99,7 +99,7 @@ export function LobbyShell({
   }, [waiting, account, seat?.name, seat?.account]);
 
   const shareUrl = room.code
-    ? `${window.location.origin}${game.route}?room=${room.code}`
+    ? `${window.location.origin}/join${game.route}?room=${room.code}`
     : "";
   const [copied, setCopied] = useState(false);
 
@@ -217,7 +217,7 @@ export function LobbyShell({
               }}
               title="Copy link"
             >
-              {shareUrl} <i className={`fas ${copied ? "fa-check" : "fa-copy"}`}></i>
+              {shareUrl.replace(/^https?:\/\//, "")} <i className={`fas ${copied ? "fa-check" : "fa-copy"}`}></i>
             </button>
           </p>
           <ul className={styles.seatList}>

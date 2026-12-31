@@ -3,6 +3,10 @@ import { GAMES_DATA, type GameInfo } from "./games";
 export const SITE = "https://vs.dexo.games";
 export const HOME_TITLE = "Versus - Play Gridlock and More with Friends";
 
+/** The hub's link preview, as in index.html. They are all drawn by Accounts/share/previews. */
+const OG_IMAGE = "/og-image.jpg?v=2";
+const OG_ALT = "The three games in Versus: Gridlock, Spellout and Undercut.";
+
 /** What search engines and link previews say about each game. */
 const SEARCH: Record<GameInfo["id"], { title: string; description: string }> = {
   gridlock: {
@@ -24,11 +28,30 @@ const SEARCH: Record<GameInfo["id"], { title: string; description: string }> = {
 
 /** Every page besides the hub. The build writes a real HTML file for each. */
 export const PAGES = [
-  ...GAMES_DATA.map((g) => ({ path: g.route, name: g.title, listed: true, ...SEARCH[g.id] })),
+  ...GAMES_DATA.map((g) => ({
+    path: g.route,
+    name: g.title,
+    listed: true,
+    image: `/og-${g.id}.jpg`,
+    alt: `${g.title}: ${g.genre}`,
+    ...SEARCH[g.id],
+  })),
+  // What the "Copy link" button in a lobby gives out. App.tsx sends people on to the game.
+  ...GAMES_DATA.map((g) => ({
+    path: `/join${g.route}`,
+    name: g.title,
+    listed: false,
+    image: `/join-${g.id}.jpg`,
+    alt: `Join my game: ${g.title}`,
+    title: `Join my game of ${g.title}`,
+    description: g.blurb,
+  })),
   {
     path: "/stats",
     name: "Stats",
     listed: false, // personal to each player, so not in the sitemap
+    image: OG_IMAGE,
+    alt: OG_ALT,
     title: "Stats - Versus",
     description: "Your records against the CPUs and your friends.",
   },

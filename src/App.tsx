@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Invites } from "./account/Invites";
 import { currentVisit } from "./account/party";
+import { GAMES_DATA } from "./data/games";
 import { titleFor } from "./data/pages";
 import { HubPage } from "./pages/hub/HubPage";
 import { GridlockPage } from "./pages/gridlock/GridlockPage";
@@ -30,6 +31,10 @@ export function App() {
         <Route path="/spellout" element={<SpelloutPage />} />
         <Route path="/undercut" element={<UndercutPage />} />
         <Route path="/stats" element={<StatsPage />} />
+        {/* invites have their own address so that their link preview can say so */}
+        {GAMES_DATA.map((g) => (
+          <Route key={g.id} path={`/join${g.route}`} element={<Navigate to={g.route + location.search} replace />} />
+        ))}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <Invites />
